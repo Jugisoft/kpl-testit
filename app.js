@@ -123,7 +123,7 @@ const RYHMAT = [
   ["Valmennus", [
     ["Oma peli", "#/muistio/KPL/yleiskuva", "muistio", (p) => /^\/(muistio|huomio)/.test(p) && !onVastustaja(p)],
     ["Vastustajat", "#/muistio/vastustajat", "vastustajat", onVastustaja],
-    ["Pelikirja", "pelikirja.html?v=20261203-7", "pelikirja", () => false],
+    ["Pelikirja", "pelikirja.html?v=20261203-8", "pelikirja", () => false],
   ]],
   ["Analyysi", [
     ["Analyysi", "#/analyysi", "analyysi", (p) => p === "/analyysi"],
@@ -192,7 +192,7 @@ function valikko() {
   const omaPolku = !(tila.omaPelaaja || tila.spPelaaja);   // #/oma = Pelaajien Keskus vain, jos tunnukseen ei ole liitetty pelaajaa
   // 3.12.2026 (Jugi): Pelaajat – yksi paikka pelaajaseurannalle (korvaa vaiheittain alla olevat seurantasivut).
   // Valikossa aluksi vain ylläpitäjälle (myös Katso käyttäjänä -tilassa); osoite toimii kaikille valmentajille. Avaa kaikille: PELAAJAT_KAIKILLE = true.
-  const PELAAJAT_KAIKILLE = false;
+  const PELAAJAT_KAIKILLE = true;   // 3.12.2026 (Jugi): julkaistu kaikille valmentajille
   const HUONE = ["Valmentajien huone", "#/huone", "huone", (p) => /^\/(huone|pelaajaseuranta|kooste|seuranta|lyonnit\/seuranta)/.test(p) || (omaPolku && /^\/oma/.test(p)), [
     ["Huone", "#/huone", (p) => /^\/huone/.test(p) && !/^\/huone\/(pelaaja|analyysi)/.test(p)],
     ...(PELAAJAT_KAIKILLE || tila.oikeaAdmin ? [["Pelaajat (uusi)", "#/pelaajaseuranta", (p) => /^\/pelaajaseuranta/.test(p)]] : []),

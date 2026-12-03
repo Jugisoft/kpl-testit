@@ -6,10 +6,11 @@ import { $, $$, esc, ilmoita } from "../util.js";
 import { md, aikaSitten, pvmFi } from "../keskus.js";
 import { piirraKokonaisvertailu, asetaPelaaja } from "./kokonaisvertailu.js";
 import { piirraHuomio } from "./huomio.js";
+import { piirraMittarit } from "./mittarit.js";
 import { haeRaportit, haeRaportti, merkitseLuetuksi, lukemattomat, tyyppiNimi, paivitaMerkki } from "../raportit.js";
 import { alueNimi, omatAlueet, nakyyko, tehtavanTila, jarjestaTehtavat, lueTehtavarivi, etsiJasen } from "../huoneydin.js";
 
-const VALILEHDET = [["yleiskuva", "Yleiskuva"], ["raportit", "Raportit"], ["muistiot", "Muistiinpanot"], ["palaverit", "Palaverit"], ["tehtavat", "Tehtävät"]];
+const VALILEHDET = [["yleiskuva", "Yleiskuva"], ["raportit", "Raportit"], ["mittarit", "Mittarit"], ["muistiot", "Muistiinpanot"], ["palaverit", "Palaverit"], ["tehtavat", "Tehtävät"]];
 const ERILLISET = { pelaaja: "Pelaaja-analyysi" };   // työkaluista avattavat sivut (ei välilehteä)
 const ALUE_AVAIN = "kpl-huone-alue";
 const TILA_NIMI = { myohassa: "myöhässä", tanaan: "tänään", pian: "pian", myohemmin: "", avoin: "", tehty: "tehty" };
@@ -54,7 +55,9 @@ export async function nayta(main, vl = "yleiskuva", id) {
   if (vl === "m" && id) return naytaMuistio(main, id);
   if (vl === "raportit" && id) return naytaRaportti(main, id);
   if (vl === "analyysi") vl = "pelaaja";   // vanha osoite
-  if (!VALILEHDET.some(([k]) => k === vl) && !ERILLISET[vl]) vl = "yleiskuva";
+  // 3.12.2026: Mittarit vain MSU-valmennukselle (pesistulokset.fi:n ottelutilastot)
+  const valilehdet = VALILEHDET.filter(([k]) => k !== "mittarit" || alueet.includes("sp"));
+  if (!valilehdet.some(([k]) => k === vl) && !ERILLISET[vl]) vl = "yleiskuva";
   const valinnat = alueet.filter((a) => a !== "yhteinen").length > 1 ? ["kaikki", ...alueet] : [];
   main.innerHTML = `
     <header class="vh-paa">
@@ -62,11 +65,11 @@ export async function nayta(main, vl = "yleiskuva", id) {
       <p class="ingressi">Vain valmennukselle. Pelaajat eivät näe tätä osiota. ${alueet.filter((a) => a !== "yhteinen").map(alueMerkki).join(" ")}</p></div>
       ${valinnat.length ? `<div class="vh-aluevalinta pieni-chipit" role="group" aria-label="Alue">${valinnat.map((a) => `<button type="button" class="chip" data-alue="${a}" aria-pressed="${st.alue === a}">${a === "kaikki" ? "Kaikki" : esc(alueNimi(a))}</button>`).join("")}</div>` : ""}
     </header>
-    <nav class="tk-valilehdet vh-valilehdet" aria-label="Valmentajien huone">${VALILEHDET.map(([k, t]) => `<a class="chip" href="#/huone/${k}" aria-pressed="${vl === k}">${t}${k === "tehtavat" && omatAvoimet().length ? ` <b class="vh-luku">${omatAvoimet().length}</b>` : ""}${k === "raportit" && uudet().length ? ` <b class="vh-luku" title="lukemattomat raportit">${uudet().length}</b>` : ""}</a>`).join("")}</nav>
+    <nav class="tk-valilehdet vh-valilehdet" aria-label="Valmentajien huone">${valilehdet.map(([k, t]) => `<a class="chip" href="#/huone/${k}" aria-pressed="${vl === k}">${t}${k === "tehtavat" && omatAvoimet().length ? ` <b class="vh-luku">${omatAvoimet().length}</b>` : ""}${k === "raportit" && uudet().length ? ` <b class="vh-luku" title="lukemattomat raportit">${uudet().length}</b>` : ""}</a>`).join("")}</nav>
     <div id="vh-sisalto"></div>`;
   $$("[data-alue]", main).forEach((b) => (b.onclick = () => { st.alue = b.dataset.alue; sessionStorage.setItem(ALUE_AVAIN, st.alue); nayta(main, vl); }));
   const s = $("#vh-sisalto", main);
-  ({ yleiskuva, raportit: raporttiLista, muistiot: () => lista(s, "muistiinpano"), palaverit: () => lista(s, "palaveri"), tehtavat, pelaaja: pelaajaAnalyysi })[vl](s, main);
+  ({ yleiskuva, raportit: raporttiLista, mittarit: piirraMittarit, muistiot: () => lista(s, "muistiinpano"), palaverit: () => lista(s, "palaveri"), tehtavat, pelaaja: pelaajaAnalyysi })[vl](s, main);
 }
 
 const uudet = () => lukemattomat(D.raportit, D.luetut).filter(alueella);

@@ -32,6 +32,8 @@ test("tila tavoitteeseen", () => {
   assert.equal(tila(4.3, 4, "pienempi", "maara"), "lahella");
   assert.equal(tila(6, 4, "pienempi", "maara"), "heikko");
   assert.equal(tila(50, null, "suurempi"), null);
+  assert.equal(tila(50, 55, "suurempi", "pros", 6), "lahella");   // valmennuksen oma lähellä-raja
+  assert.equal(tila(53, 55, "suurempi", "pros", 1), "heikko");
 });
 
 test("suuntaus ja muotoilu", () => {

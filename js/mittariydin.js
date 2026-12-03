@@ -51,19 +51,21 @@ export function jaksoArvo(avain, datat) {
 export const keskiarvo = (arvot) => (arvot.length ? { arvo: arvot.reduce((s, x) => s + Number(x), 0) / arvot.length, ottelut: arvot.length } : null);
 
 // Tila tavoitteeseen nähden. Lähellä = enintään 3 %-yksikköä (prosentit) tai 10 % tavoitteesta (määrät) huonompi.
-export function tila(arvo, tavoite, suunta, tyyppi = "pros") {
+export const oletusLahella = (tavoite, tyyppi) => (tyyppi === "pros" ? 3 : Math.max(0.5, Math.abs(Number(tavoite)) * 0.1));
+export function tila(arvo, tavoite, suunta, tyyppi = "pros", raja = null) {
   if (arvo == null || tavoite == null || tavoite === "") return null;
   const ero = suunta === "pienempi" ? Number(tavoite) - arvo : arvo - Number(tavoite);
   if (ero >= 0) return "hyva";
-  const lahella = tyyppi === "pros" ? 3 : Math.max(0.5, Math.abs(Number(tavoite)) * 0.1);
+  const lahella = raja == null || raja === "" ? oletusLahella(tavoite, tyyppi) : Number(raja);
   return -ero <= lahella ? "lahella" : "heikko";
 }
 export const TILA_TEKSTI = { hyva: "Tavoitteessa", lahella: "Lähellä", heikko: "Jäljessä" };
 
-// Suunta: viimeisten 4 ottelun arvo vs. sitä edeltävät 4 (vähintään 2 + 2). Palauttaa erotuksen tai null.
-export function suuntaus(sarja, suunta) {
+// Suunta: viimeisten <jakso> ottelun keskiarvo vs. sitä edeltävät yhtä monta (vähintään 2 + 2). Palauttaa erotuksen tai null.
+export function suuntaus(sarja, suunta, jakso = 4) {
+  const j = Math.max(2, jakso);
   if (sarja.length < 4) return null;
-  const k = Math.min(4, Math.floor(sarja.length / 2));
+  const k = Math.min(j, Math.floor(sarja.length / 2));
   const ka = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   const ero = ka(sarja.slice(-k)) - ka(sarja.slice(-2 * k, -k));
   return { ero, parempi: suunta === "pienempi" ? ero < 0 : ero > 0 };

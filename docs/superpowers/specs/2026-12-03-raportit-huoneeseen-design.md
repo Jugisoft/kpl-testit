@@ -62,3 +62,16 @@ poistaa kohdan, lisätä oman kohdan ja kommentoida kohtaa. Muutokset näkyvät 
 2. Viikkokooste ja IN/OUT huoneeseen (sähköpostit pois vasta, kun huoneversio on näkynyt yhden viikon).
 3. Mittarit-osio.
 4. Prioriteettilista: muokattava näkymä + maanantain ajastettu kokoaminen.
+
+## Tarkennus 3.12.2026 (Jugi): prioriteettilistan tavoite
+
+Lista vastaa kahteen kysymykseen:
+
+1. **Kuluneen viikon tärkeimmät nostot**: omien pelien muutama tärkein asia, poikkeukset omasta tasosta
+   ja valmennuksen mittarien tila tavoitteisiin nähden.
+2. **Huomiot seuraavaa vastustajaa varten**: seuraava vastustaja otteluohjelmasta; sen viimeisimmät pelit,
+   vahvuudet ja heikkoudet tunnusluvuista, poikkeamat ja kokoonpanomuutokset (otteluraportit,
+   siirtomarkkinat) sekä Keskukseen kirjatut vastustajahavainnot (Muistion joukkueosio, vastustajakortti).
+
+Valmennuksen toiveet listaan kerätään huoneen muistion "Uutta huoneessa" kommenteista (tehtävät Juuso,
+Saku, Anssi, määräpäivä 10.12.2026).

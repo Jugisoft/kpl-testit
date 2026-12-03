@@ -3230,3 +3230,13 @@ button.linkki:hover { color: var(--red); }
 .vh-raportti-uusi strong { font-weight: 800; }
 .vh-uudet-raportit { margin-bottom: 16px; border-left: 4px solid var(--kpl); }
 .vh-raportti-kehys { display: block; width: 100%; min-height: 400px; border: 0; border-radius: 10px; background: #f3f4f6; }
+
+/* 3.12.2026: Huomio heti -varoitusten kuittaus */
+.ko-kiire .ku-huomiot li:has(> button), .ko-kuitatut .ku-huomiot li { grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; }
+.ko-kuittaa { white-space: nowrap; }
+.ko-kuitatut summary { cursor: pointer; font-weight: 600; color: var(--ink-2); }
+.ko-kuitatut .ku-huomiot { margin-top: 10px; }
+.ko-kuitatut .ku-huomiot li { color: var(--ink-3); }
+.ko-kuittaaja { display: block; margin-top: 2px; }
+@media (max-width: 640px) { .ko-kiire .ku-huomiot li:has(> button) { grid-template-columns: 22px minmax(0, 1fr); } .ko-kiire .ku-huomiot li > button { grid-column: 2; justify-self: start; } }
+.ko-kuitatut { margin-top: 12px; }

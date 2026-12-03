@@ -219,7 +219,7 @@ export function kooste(pelaajat, viikko, nyt = tanaanHki()) {
     if (r.acwr != null && r.acwr > RAJA_NOUSU) syy.push(`kuorma ${desi(r.acwr)} × oma viikkotaso (raja 1,5)`);
     if (r.lepoViim7 === 0) syy.push("ei lepopäivää 7 päivään");
     if (r.pisin >= 4 && r.pisin >= putkiMed + 2) syy.push(`${r.pisin} raskasta päivää peräkkäin (ryhmässä tavallisesti ${putkiMed})`);
-    if (syy.length >= 2 || (r.acwr != null && r.acwr > 1.8)) havainnot.push({ taso: "varoitus", pelaaja: r.nimi, teksti: `${r.nimi}: kuormitus on liian kova – ${syy.join(", ")}. Keskustele ja kevennä.` });
+    if (syy.length >= 2 || (r.acwr != null && r.acwr > 1.8)) havainnot.push({ taso: "varoitus", pelaaja: r.nimi, pelaajaId: r.id, teksti: `${r.nimi}: kuormitus on liian kova – ${syy.join(", ")}. Keskustele ja kevennä.` });
     else if (syy.length) havainnot.push({ taso: "huomio", pelaaja: r.nimi, teksti: `${r.nimi}: ${syy.join(", ")}. Seuraa.` });
     if (r.acwr != null && r.acwr < RAJA_KEVYT) havainnot.push({ taso: "info", pelaaja: r.nimi, teksti: `${r.nimi}: viikko selvästi kevyempi kuin oma taso (${Math.round(r.acwr * 100)} %). Sairaus, loukkaantuminen vai tauko?` });
     if (r.ry4Yht >= 4 && r.os4 < OS_RAJA) havainnot.push({ taso: "huomio", pelaaja: r.nimi, koodi: "poissa", teksti: `${r.nimi}: osallistuminen 4 viikossa ${r.os4} % (${r.ry4Mukana}/${r.ry4Yht}${r.ry4Out ? `, OUT ${r.ry4Out}` : ""}), tällä viikolla ${r.ryhmaMukana}/${r.ryhmaYht}. Paljon poissa – selvitä syy.` });

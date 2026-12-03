@@ -3,9 +3,9 @@
 // Sunnuntaisin palvelin tallentaa koosteen arkistoon ja se lähetetään valmentajille sähköpostilla klo 12.
 // 14.11.2026: valmentajan huomiointi omatoimisiin treeneihin (▸) ja "huomioimatta 14 päivään" -lista.
 import { sb, tila, nimi, lataaTulokset } from "../db.js";
-import { $, $$, esc, testiParhaat } from "../util.js";
+import { $, $$, esc, testiParhaat, ilmoita } from "../util.js";
 import { haeKuormaRivit, haeKalenteri, tooltip } from "../kuorma.js";
-import { hae as haeHm, lataaNimet, lohko as hmLohko, kytke as hmKytke, huomioimatta } from "../huomiointi.js";
+import { hae as haeHm, lataaNimet, valmentajanNimi, lohko as hmLohko, kytke as hmKytke, huomioimatta } from "../huomiointi.js";
 import { TYYPIT, T, lisaaPv, maanantai, tanaanHki, minStr, pvLyh, desi, OS_RAJA, OS_SEURAA, ika, maaratTeksti, kooste as laskeKooste } from "../kuormaydin.js";
 
 let viikko = maanantai(tanaanHki());
@@ -24,12 +24,13 @@ export async function nayta(main) {
   const alku = lisaaPv(viikko, -35), loppu = lisaaPv(viikko, 6);
 
   const hmAlku = lisaaPv(tanaanHki(), -14) < lisaaPv(viikko, -14) ? lisaaPv(tanaanHki(), -14) : lisaaPv(viikko, -14);
-  const [nh, tulokset, arkisto, tavRes, hm] = await Promise.all([
+  const [nh, tulokset, arkisto, tavRes, hm, kuit] = await Promise.all([
     haeKalenteri(joukkue, alku, loppu),
     lataaTulokset().then(testiParhaat),
     sb.from("viikkokoosteet").select("id,viikko,luotu,teksti,lahetetty").eq("joukkue_id", joukkue).order("viikko", { ascending: false }).limit(12),
     pelaajat.length ? sb.from("tavoitteet").select("luotu").in("pelaaja_id", pelaajat.map((p) => p.id)) : Promise.resolve({ data: [] }),
     lataaNimet().then(() => haeHm(pelaajat.map((p) => p.id), hmAlku)),
+    sb.from("kooste_kuittaukset").select("*").eq("joukkue_id", joukkue).eq("viikko", viikko),
   ]);
   const testipaivat = {};
   for (const t of tulokset) if (t.pvm >= alku && t.pvm <= loppu) (testipaivat[t.pelaaja] ||= new Set()).add(t.pvm);
@@ -47,13 +48,17 @@ export async function nayta(main) {
     <span class="num">${minStr(o.kesto_min || 0)}</span>${hmLohko(hm, o.pelaaja_id, "treeni", o.id)}</li>`; }).join("")}</ul>`;
   const maxMin = Math.max(60, ...k.rivit.map((r) => r.min));
   // 12.11.2026 (Jugi): kovat kuormavaroitukset ylimmäksi, sitten treenimäärät, sitten muut havainnot
-  const kiireet = k.havainnot.filter((h) => h.taso === "varoitus"), muutHav = k.havainnot.filter((h) => h.taso !== "varoitus");
+  // 3.12.2026 (Jugi): Huomio heti -varoituksen voi kuitata hoidetuksi → poistuu kaikilta, kuittaaja näkyy
+  const kuittaukset = new Map((kuit.data || []).map((x) => [x.pelaaja_id, x]));
+  const kaikkiKiireet = k.havainnot.filter((h) => h.taso === "varoitus");
+  const kiireet = kaikkiKiireet.filter((h) => !kuittaukset.has(h.pelaajaId)), kuitatut = kaikkiKiireet.filter((h) => kuittaukset.has(h.pelaajaId));
+  const muutHav = k.havainnot.filter((h) => h.taso !== "varoitus");
   const nyt = viikko === maanantai(tanaanHki());
 
   main.innerHTML = `
     <div class="ko-paa">
       <div><p class="oma-yla">Valmennus</p><h1>Viikkokooste</h1>
-        <p class="ingressi">Kuka on treenannut minkäkin verran ja mitä huomattavaa. Valmistuu automaattisesti sunnuntaisin ja lähtee valmentajille sähköpostilla klo 12 (Nimenhuudon IN/OUT päivitetään klo 10).</p></div>
+        <p class="ingressi">Kuka on treenannut minkäkin verran ja mitä huomattavaa. Valmistuu automaattisesti sunnuntaisin ja tallentuu Valmentajien huoneen Raportteihin (sekä sähköpostiin klo 12) (Nimenhuudon IN/OUT päivitetään klo 10).</p></div>
       <div class="rivi">
         ${ryhmat.length > 1 ? `<label class="kentta">Ryhmä<select id="ko-ryhma">${ryhmat.map((r) => `<option value="${r.id}"${r.id === joukkue ? " selected" : ""}>${esc(r.nimi)}</option>`).join("")}</select></label>` : ""}
         <div class="rivi"><button class="btn oma-nuoli" data-vk="-7" aria-label="Edellinen viikko">‹</button><button class="btn oma-nuoli" data-vk="0">Nyt</button><button class="btn oma-nuoli" data-vk="7" aria-label="Seuraava viikko">›</button></div>
@@ -73,8 +78,11 @@ export async function nayta(main) {
 
     ${kiireet.length ? `<section class="paneeli ko-kiire" aria-label="Huomio heti">
       <h2 class="ko-h2">Huomio heti</h2>
-      <ul class="ku-huomiot">${kiireet.map((h) => `<li class="varoitus"><span aria-hidden="true">▲</span><span>${esc(h.teksti)}</span></li>`).join("")}</ul>
+      <ul class="ku-huomiot">${kiireet.map((h) => `<li class="varoitus"><span aria-hidden="true">▲</span><span>${esc(h.teksti)}</span>${h.pelaajaId ? `<button type="button" class="btn pieni-nappi ko-kuittaa" data-kuittaa="${h.pelaajaId}" title="Merkitse hoidetuksi – poistuu kaikilta näkyvistä">✓ Kuittaa hoidetuksi</button>` : ""}</li>`).join("")}</ul>
     </section>` : ""}
+    ${kuitatut.length ? `<details class="paneeli ko-kuitatut"><summary>Kuitatut varoitukset (${kuitatut.length})</summary>
+      <ul class="ku-huomiot">${kuitatut.map((h) => { const q = kuittaukset.get(h.pelaajaId); return `<li><span aria-hidden="true">✓</span><span>${esc(h.teksti)}<small class="pieni ko-kuittaaja">Kuittasi ${esc(valmentajanNimi(q.kuittaaja))} ${new Date(q.kuitattu).toLocaleString("fi-FI", { timeZone: "Europe/Helsinki", dateStyle: "short", timeStyle: "short" })}</small></span><button type="button" class="btn pieni-nappi" data-palauta="${h.pelaajaId}">Palauta</button></li>`; }).join("")}</ul>
+    </details>` : ""}
 
     ${nyt ? (() => { const eiH = huomioimatta(pelaajat, hm, lisaaPv(tanaanHki(), -14)); return eiH.length ? `<section class="paneeli hm-huomioimatta" aria-label="Huomioimatta">
       <h2 class="ko-h2">Huomioimatta 14 päivään: ${eiH.length} pelaajaa</h2>
@@ -123,6 +131,17 @@ export async function nayta(main) {
 
   tooltip(main);
   hmKytke(main);
+  $$("[data-kuittaa]", main).forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await sb.from("kooste_kuittaukset").insert({ joukkue_id: joukkue, viikko, pelaaja_id: b.dataset.kuittaa, taso: "varoitus" });
+    if (error && error.code !== "23505") { b.disabled = false; ilmoita("Kuittaus epäonnistui: " + error.message, true); return; }
+    ilmoita("Kuitattu hoidetuksi"); nayta(main);
+  }));
+  $$("[data-palauta]", main).forEach((b) => (b.onclick = async () => {
+    const { error } = await sb.from("kooste_kuittaukset").delete().match({ joukkue_id: joukkue, viikko, pelaaja_id: b.dataset.palauta, taso: "varoitus" });
+    if (error) { ilmoita("Palautus epäonnistui: " + error.message, true); return; }
+    nayta(main);
+  }));
   $$("[data-avaa]", main).forEach((b) => (b.onclick = () => {
     const el = $(`#ko-omat-${b.dataset.avaa}`, main), auki = el.hidden;
     el.hidden = !auki; b.setAttribute("aria-expanded", String(auki)); b.textContent = `${auki ? "▾" : "▸"} ${b.textContent.slice(2)}`;

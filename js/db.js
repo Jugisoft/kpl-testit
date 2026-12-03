@@ -155,8 +155,8 @@ export async function lataaTulokset(pakota = false) {
 }
 
 export async function lataaKerranTulokset(kertaId) {
-  const { data, error } = await sb.from("tulokset").select("*").eq("testikerta_id", kertaId).limit(5000);
-  if (error) throw error;
+  // 3.12.2026: sivuittain (Supabase max 1000 riviä/haku)
+  const data = await haeKaikki("tulokset", "*", (q) => q.eq("testikerta_id", kertaId));
   data.forEach((r) => (r.arvo = Number(r.arvo)));
   return data;
 }

@@ -147,14 +147,28 @@ function historia(kirjaukset, muokattava) {
   return `<ul class="ly-hist">${viim.map((k) => `<li><span class="ly-h-pvm">${pvm(k.pvm)}</span><span class="ly-h-laji">${esc(k.laji)}${k.huomio ? `<small>${esc(k.huomio)}</small>` : ""}</span><span class="ly-h-maara num">${luku(k.maara)}</span>${muokattava ? `<button class="ly-poista" data-poista="${k.id}" aria-label="Poista kirjaus ${esc(k.laji)} ${k.maara}">✕</button>` : ""}</li>`).join("")}</ul>`;
 }
 
+// 3.12.2026: Supabase palauttaa enintään 1000 riviä kerralla (.limit(5000) ei ohita sitä). Seurannassa
+// kaikkien pelaajien kirjauksia on yli 1000, jolloin vanhimmat jäivät pois ja missioluvut näkyivät
+// pienempinä kuin pelaajan omassa päiväkirjassa. Haetaan kirjaukset sivuittain, kunnes kaikki on saatu.
+const SIVU = 1000;
+async function haeKirjaukset(email) {
+  const kaikki = [];
+  for (let alku = 0; ; alku += SIVU) {
+    let q = sb.from("lyonti_kirjaukset").select("*").order("pvm", { ascending: false }).order("id", { ascending: true }).range(alku, alku + SIVU - 1);
+    if (email) q = q.eq("omistaja", email);
+    const { data, error } = await q;
+    if (error) throw error;
+    kaikki.push(...data);
+    if (data.length < SIVU) return kaikki;
+  }
+}
+
 async function hae(email) {
   let qm = sb.from("lyonti_missiot").select("*").order("alku", { ascending: false });
-  let qk = sb.from("lyonti_kirjaukset").select("*").order("pvm", { ascending: false }).limit(5000);
-  if (email) { qm = qm.eq("omistaja", email); qk = qk.eq("omistaja", email); }
-  const [m, k] = await Promise.all([qm, qk]);
+  if (email) qm = qm.eq("omistaja", email);
+  const [m, kirjaukset] = await Promise.all([qm, haeKirjaukset(email)]);
   if (m.error) throw m.error;
-  if (k.error) throw k.error;
-  return { missiot: m.data, kirjaukset: k.data };
+  return { missiot: m.data, kirjaukset };
 }
 
 // 17.11.2026: seuranta myös PSU-valmennukselle; tietokanta (RLS) rajaa heille vain heille näkyvät pelaajat

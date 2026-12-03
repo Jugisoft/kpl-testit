@@ -29,10 +29,15 @@ export async function lataaNimet() {
 export const kirjoittajanNimi = (email, ai = false) => (ai ? "Jarvis" : valmentajat.get(email) || (email || "?").split("@")[0]);
 export const omaEmail = () => (tila.istunto?.user?.email || "").toLowerCase();
 
+// 3.12.2026: Supabase palauttaa enintään 1000 riviä kerralla → haetaan sivuittain, ettei vanhimpia huomioita jää pois
 export async function haeHuomiot() {
-  const { data, error } = await sb.from("huomiot").select("*").order("luotu", { ascending: false }).limit(1000);
-  if (error) throw error;
-  return data;
+  const out = [];
+  for (let alku = 0; ; alku += 1000) {
+    const { data, error } = await sb.from("huomiot").select("*").order("luotu", { ascending: false }).order("id").range(alku, alku + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
 }
 export async function haeHuomio(id) {
   const [h, k] = await Promise.all([

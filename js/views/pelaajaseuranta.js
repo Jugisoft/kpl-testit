@@ -31,7 +31,8 @@ let pelaajaOsio = "yleiskuva";
 let testiOsio = "vertailu";
 const TESTIOSIOT = [["vertailu", "Kokonaisvertailu"], ["parantaneet", "Eniten parantaneet"]];
 const OSIOT = [["yleiskuva", "Yleiskuva"], ["viikko", "Viikko ja ohjelma"], ["treenikeskus", "Treenikeskus"]];
-const pelaajaUrl = (id, osio = pelaajaOsio) => `#/pelaajaseuranta/pelaaja/${id}${osio && osio !== "yleiskuva" ? `/${osio}` : ""}`;
+// osio aina osoitteessa: ilman sitä edellinen osio jäi voimaan eikä Yleiskuvaan päässyt takaisin (korjattu 3.12.2026)
+const pelaajaUrl = (id, osio = pelaajaOsio) => `#/pelaajaseuranta/pelaaja/${id}/${osio || "yleiskuva"}`;
 // liikennevalojen laskenta on raskas (12 vk dataa koko ryhmälle): sama tulos Tämä viikko- ja Pelaaja-välilehdille 3 min
 let muisti = { joukkue: null, aika: 0, ctx: null };
 async function huomioData(joukkue, pakota = false) {
@@ -271,14 +272,14 @@ async function pelaajaSivu(s, joukkue, pid) {
   el.innerHTML = `<section class="paneeli ps-syva hu-syva">${syvasukellus(x, ctx.jNimi, ctx.luokat, ctx.nimet, ctx.msu)}</section>`;
   // syväsukelluksen linkit Pelaajat-näkymän sisään
   $$(`a[href="#/oma/${pid}"]`, el).forEach((a) => { a.href = pelaajaUrl(pid, "viikko"); a.textContent = "Viikko ja ohjelma"; });
-  $$("[data-kv]", el).forEach((b) => (b.onclick = () => { asetaVertailuun(pid); testiOsio = "vertailu"; location.hash = "#/pelaajaseuranta/testit"; }));
+  $$("[data-kv]", el).forEach((b) => (b.onclick = () => { asetaVertailuun(pid); testiOsio = "vertailu"; location.hash = "#/pelaajaseuranta/testit/vertailu"; }));
 }
 
 // ---------- Testikehitys ----------
 async function testikehitys(s) {
   const osio = testiOsio;
   s.innerHTML = `
-    <nav class="tk-valilehdet vh-valilehdet ps-osiot" aria-label="Testikehitys">${TESTIOSIOT.map(([k, t]) => `<a class="chip" href="#/pelaajaseuranta/testit${k === "vertailu" ? "" : `/${k}`}" aria-pressed="${osio === k}">${t}</a>`).join("")}</nav>
+    <nav class="tk-valilehdet vh-valilehdet ps-osiot" aria-label="Testikehitys">${TESTIOSIOT.map(([k, t]) => `<a class="chip" href="#/pelaajaseuranta/testit/${k}" aria-pressed="${osio === k}">${t}</a>`).join("")}</nav>
     <section class="paneeli ps-testit">
       <p class="pieni ps-testit-ohje">${osio === "vertailu"
         ? `Pelaajan kaikki testit T-pisteinä valittuun vertailuryhmään (ryhmän keskiarvo = 50) viimeisen 24 kk ajalta. Lisävertailuksi toinen pelaaja, ryhmän paras tai oma aiempi kausi. Pelaajan sivun Yleiskuvasta pääset tänne suoraan.`

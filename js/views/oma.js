@@ -30,8 +30,16 @@ const omaEmail = () => (tila.istunto?.user?.email || "").toLowerCase();
 
 let viikko = maanantai(tanaan());
 let pid = null;
+let upotettu = false;   // 3.12.2026: Pelaajat-näkymän Pelaaja-välilehti piirtää sivun ilman omaa otsikkoa
+
+// Pelaajat → Pelaaja → Viikko ja ohjelma (valmentaja): sama sivu ilman otsikkoaluetta (otsikko on Pelaajat-näkymässä)
+export async function piirraUpotettu(el, id) {
+  upotettu = true; pid = id;
+  await piirra(el);
+}
 
 export async function nayta(main, id) {
+  upotettu = false;
   pid = id || tila.omaPelaaja || null;
   if (!pid || !tila.pelaaja[pid]) {
     if (tila.ohjaaja) return valitsePelaaja(main);
@@ -125,7 +133,7 @@ async function piirra(main) {
     <section id="lyontianalyysi" aria-labelledby="la-otsikko"></section>`;
 
   main.innerHTML = `
-    <div class="oma-paa">
+    ${upotettu ? "" : `<div class="oma-paa">
       ${kuva(p, true)}
       <div style="flex:1;min-width:0">
         <p class="oma-yla">${oma ? "Oma Keskus" : "Pelaajan oma Keskus"}</p>
@@ -138,7 +146,7 @@ async function piirra(main) {
         ${!peliEnsin ? `<a class="btn" href="#/minunkehitys/${pid}">Minun kehitykseni</a>` : ""}
         <a class="btn" href="#/pelaaja/${pid}">Pelaajakortti</a>
       </div>
-    </div>
+    </div>`}
 
     ${oma ? viestiBanneri(kaikkiViestit, lukemattomatIdt) : ""}
 

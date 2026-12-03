@@ -3333,6 +3333,20 @@ button.linkki:hover { color: var(--red); }
 .hu-rivi.hu-avaa { grid-template-columns: minmax(170px, 1.4fr) repeat(6, minmax(120px, 1fr)) 84px 20px; }
 .hu-avaa .hu-nuoli { color: var(--ink-3); font-size: 20px; line-height: 1; }
 .hu-rivi.hu-avaa:not(.hu-otsikot):hover .hu-nuoli { color: var(--kpl); }
+.ps-selain { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; }
+.ps-selain select { min-width: 220px; max-width: 100%; padding: 6px 10px; border-radius: var(--radius); background: var(--surface); color: var(--ink); border: 1px solid var(--line); font: inherit; }
+.ps-lista-linkki { margin-left: auto; color: var(--cyan); }
+.ps-pelaaja-paa { margin-top: 12px; }
+.ps-pelaaja-paa h1 { margin: 0; }
+.ps-tarvitsee { color: var(--red); font-weight: 600; }
+.ps-signaalit { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.ps-signaalit li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; align-items: flex-start; }
+.ps-signaalit li i { margin-top: 4px; }
+.ps-signaalit b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 600; margin-bottom: 1px; }
+.ps-signaalit .hu-pun { border-color: rgba(255,59,78,.5); }
+.ps-osiot { margin-top: 16px; }
+.ps-syva.hu-syva { margin-top: 4px; min-width: 0; border-top: 1px solid var(--line); background: var(--surface); padding: 18px; }
+#ps-osio { margin-top: 12px; }
 .piilo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 1100px) { .ps-grid { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
@@ -3358,4 +3372,8 @@ button.linkki:hover { color: var(--red); }
   .hu-avaa .hu-solu { font-size: 0; justify-content: center; }
   .hu-avaa.hu-otsikot { display: none; }
   .hu-avaa .hu-nimi { font-size: 15px; min-width: 0; }
+  .ps-selain select { flex: 1; min-width: 0; }
+  .ps-lista-linkki { margin-left: 0; width: 100%; }
+  .ps-signaalit { grid-template-columns: 1fr 1fr; }
+  .ps-signaalit li { padding: 6px 8px; font-size: 12px; }
 }

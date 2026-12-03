@@ -25,6 +25,7 @@ const omaEmail = () => (tila.istunto?.user?.email || "").toLowerCase();
 const lyhyt = (n) => (n || "").replace(/\s*\((.*)\)$/, "");
 
 export async function nayta(main, id) {
+  upotettu = false;
   viikko = viikko || maanantai(tanaan());
   const omaPid = tila.omaPelaaja && tila.pelaaja[tila.omaPelaaja] ? tila.omaPelaaja : null;
   if (tila.ohjaaja) {
@@ -94,13 +95,22 @@ async function lataa(pid, alku = viikko, vkLoppu = lisaaPv(viikko, 6)) {
 }
 
 // ---------- runko ----------
+// 3.12.2026: Pelaajat → Pelaaja → Treenikeskus (valmentaja): sama näkymä ilman otsikkoaluetta
+let upotettu = false;
+export async function piirraUpotettu(el, pid) {
+  upotettu = true;
+  viikko = viikko || maanantai(tanaan());
+  if (valilehti === "asetukset") valilehti = "viikko";
+  await piirra(el, pid, false);
+}
+
 async function piirra(main, pid, oma) {
   main.innerHTML = `<p class="lataa">Ladataan Treenikeskusta…</p>`;
   try { D = await lataa(pid); } catch (e) { main.innerHTML = `<h1>Treenikeskus</h1><p class="ingressi">Tietoja ei saatu haettua: ${esc(e.message)}</p>`; return; }
   D.pid = pid; D.oma = oma;
   const lehdet = VALILEHDET.filter(([k]) => oma || k !== "asetukset");
   main.innerHTML = `
-    <div class="tk-paa">
+    <div class="tk-paa"${upotettu ? " hidden" : ""}>
       <div><span class="jtt-yla">${oma ? "Oma harjoittelu" : "Treenikeskus · valmennus"}</span><h1>${oma ? "Treenikeskus" : esc(nimi(D.p))}</h1>
       <p class="ingressi">${oma ? "Oma viikkosi, tulevat viikot ja tehdyt treenit. Rakenna omat ohjelmasi liikkeistä ja suunnittele viikot." : `Pelaajan suunnitelmat ja toteutuneet treenit. 🔒-huomiot näkyvät vain pelaajalle. <a href="#/oma/${pid}">Pelaajan oma Keskus →</a>`}</p></div>
     </div>

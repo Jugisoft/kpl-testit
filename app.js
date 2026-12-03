@@ -61,7 +61,7 @@ const reitit = [
   { polku: /^\/ohjelmat(?:\/([\w-]+))?$/, nakyma: ohjelmat },
   { polku: /^\/treenikeskus(?:\/([\w-]+))?$/, nakyma: treenikeskus },
   { polku: /^\/huone(?:\/([a-z]+))?(?:\/([\w-]+))?$/, nakyma: huone, osio: "huone" },
-  { polku: /^\/pelaajaseuranta(?:\/([a-z]+))?$/, nakyma: pelaajaseuranta, osio: "kooste" },
+  { polku: /^\/pelaajaseuranta(?:\/([a-z]+))?(?:\/([\w-]+))?(?:\/([a-z]+))?$/, nakyma: pelaajaseuranta, osio: "kooste" },
   { polku: /^\/kerrat$/, nakyma: kerrat, osio: "testit" },
   { polku: /^\/syota\/([\w-]+)$/, nakyma: syotto, osio: "testit" },
   { polku: /^\/kerta\/([\w-]+)$/, nakyma: kerta, osio: "testit" },
@@ -123,7 +123,7 @@ const RYHMAT = [
   ["Valmennus", [
     ["Oma peli", "#/muistio/KPL/yleiskuva", "muistio", (p) => /^\/(muistio|huomio)/.test(p) && !onVastustaja(p)],
     ["Vastustajat", "#/muistio/vastustajat", "vastustajat", onVastustaja],
-    ["Pelikirja", "pelikirja.html?v=20261203-8", "pelikirja", () => false],
+    ["Pelikirja", "pelikirja.html?v=20261203-9", "pelikirja", () => false],
   ]],
   ["Analyysi", [
     ["Analyysi", "#/analyysi", "analyysi", (p) => p === "/analyysi"],

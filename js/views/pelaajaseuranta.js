@@ -4,9 +4,16 @@
 // Vaihe 1: Tämä viikko – joukkueen toteutunut viikko (kollektiivisesti tehdyt treenit) ja tuleva viikko (treenien
 // suunnitteluun), Huomio heti -kuittaukset ja pelaajat liikennevaloin; rivin klikkaus avaa pelaajan.
 // MSU / PSU valitaan suodattimella ja valinta muistetaan. Laskenta: kuormaydin.js, huomioydin.js, viikkoydin.js.
+// Vaihe 2 (3.12.2026): Pelaaja – yksi sivu pelaajasta (#/pelaajaseuranta/pelaaja/<id>[/<osio>]): ‹ › selaa saman ryhmän
+// pelaajia samassa järjestyksessä kuin Tämä viikko -lista, osiot Yleiskuva (liikennevalot ja syväsukellus), Viikko ja
+// ohjelma (Pelaajien Keskus) ja Treenikeskus (MSU ja haastajaryhmä). Valittu osio säilyy pelaajaa vaihdettaessa.
 import { sb, tila, nimi } from "../db.js";
-import { $, $$, esc, ilmoita } from "../util.js";
-import { laskeHuomio, renderoi as renderoiHuomio } from "./huomio.js";
+import { $, $$, esc, ilmoita, kuva } from "../util.js";
+import { laskeHuomio, renderoi as renderoiHuomio, syvasukellus } from "./huomio.js";
+import { piirraUpotettu as piirraPelaajanKeskus } from "./oma.js";
+import { piirraUpotettu as piirraTreenikeskus, kayttaaTreenikeskusta } from "./treenikeskus.js";
+import { asetaPelaaja as asetaVertailuun } from "./kokonaisvertailu.js";
+import { haeSopimus, sopimusTeksti } from "../keskus.js";
 import { lataaNimet, valmentajanNimi } from "../huomiointi.js";
 import { lisaaPv, kooste as laskeKooste, pvLyh, VKP, T, lyhytOtsikko } from "../kuormaydin.js";
 import { yhteisetTreenit, ilmoittautumiset, ohjelmatPaivittain, omatPaivittain } from "../viikkoydin.js";
@@ -17,6 +24,17 @@ const ALUE_JOUKKUEET = { sp: [3], psu: [1, 2] };
 const AVAIN = "kpl-pelaajat-valinta";
 let valinta = (() => { try { return JSON.parse(localStorage.getItem(AVAIN)) || {}; } catch { return {}; } })();
 let toteutunut = "nyt";   // nyt = tämä viikko, viime = edellinen viikko
+let pelaajaOsio = "yleiskuva";
+const OSIOT = [["yleiskuva", "Yleiskuva"], ["viikko", "Viikko ja ohjelma"], ["treenikeskus", "Treenikeskus"]];
+const pelaajaUrl = (id, osio = pelaajaOsio) => `#/pelaajaseuranta/pelaaja/${id}${osio && osio !== "yleiskuva" ? `/${osio}` : ""}`;
+// liikennevalojen laskenta on raskas (12 vk dataa koko ryhmälle): sama tulos Tämä viikko- ja Pelaaja-välilehdille 3 min
+let muisti = { joukkue: null, aika: 0, ctx: null };
+async function huomioData(joukkue, pakota = false) {
+  if (!pakota && muisti.joukkue === joukkue && Date.now() - muisti.aika < 180000) return muisti.ctx;
+  const ctx = await laskeHuomio(joukkue);
+  muisti = { joukkue, aika: Date.now(), ctx };
+  return ctx;
+}
 const tallenna = () => { try { localStorage.setItem(AVAIN, JSON.stringify(valinta)); } catch { /* ohitetaan */ } };
 
 async function omatValmennusalueet() {
@@ -28,11 +46,20 @@ async function omatValmennusalueet() {
   return omatAlueet(mina).filter((a) => a !== "yhteinen");
 }
 
-export async function nayta(main, vl = "viikko") {
+export async function nayta(main, vl = "viikko", pid = null, osio = null) {
   if (!tila.ohjaaja) { location.replace("#/"); return; }
   if (!VALILEHDET.some(([k]) => k === vl)) vl = "viikko";
   const alueet = await omatValmennusalueet();
   if (!alueet.length) { main.innerHTML = `<h1>Pelaajat</h1><p class="ingressi">Tunnuksellesi ei ole vielä annettu valmennusaluetta (MSU tai PSU). Pyydä ylläpitäjää lisäämään se.</p>`; return; }
+  // pelaajan osoite valitsee pelaajan alueen ja ryhmän (jos se kuuluu omiin alueisiin)
+  const pp = pid && tila.pelaaja[pid];
+  if (pid && !pp) pid = null;
+  if (pp) {
+    const a = pp.joukkue_id === 3 ? "sp" : "psu";
+    if (!alueet.includes(a)) { main.innerHTML = `<h1>Pelaajat</h1><p class="ingressi">Pelaaja ei kuulu valmennusalueisiisi.</p>`; return; }
+    valinta.alue = a; valinta.joukkue = pp.joukkue_id;
+  }
+  if (osio && OSIOT.some(([k]) => k === osio)) pelaajaOsio = osio;
   if (!alueet.includes(valinta.alue)) valinta.alue = alueet[0];
   const joukkueet = tila.joukkueet.filter((j) => ALUE_JOUKKUEET[valinta.alue].includes(j.id) && tila.pelaajat.some((p) => p.joukkue_id === j.id && p.aktiivinen));
   if (!joukkueet.some((j) => j.id === valinta.joukkue)) valinta.joukkue = joukkueet[0]?.id;
@@ -49,20 +76,22 @@ export async function nayta(main, vl = "viikko") {
     </header>
     <nav class="tk-valilehdet vh-valilehdet" aria-label="Pelaajat">${VALILEHDET.map(([k, t]) => `<a class="chip" href="#/pelaajaseuranta/${k}" aria-pressed="${vl === k}">${t}</a>`).join("")}</nav>
     <div id="ps-sisalto"><p class="lataa">Lasketaan…</p></div>`;
-  $$("[data-alue]", main).forEach((b) => (b.onclick = () => { valinta.alue = b.dataset.alue; valinta.joukkue = null; nayta(main, vl); }));
-  $$("[data-joukkue]", main).forEach((b) => (b.onclick = () => { valinta.joukkue = +b.dataset.joukkue; nayta(main, vl); }));
+  // alueen tai ryhmän vaihto pelaajan sivulla palaa pelaajalistaan
+  const vaihda = () => (pid ? (location.hash = "#/pelaajaseuranta/pelaaja") : nayta(main, vl));
+  $$("[data-alue]", main).forEach((b) => (b.onclick = () => { valinta.alue = b.dataset.alue; valinta.joukkue = null; tallenna(); vaihda(); }));
+  $$("[data-joukkue]", main).forEach((b) => (b.onclick = () => { valinta.joukkue = +b.dataset.joukkue; tallenna(); vaihda(); }));
   const s = $("#ps-sisalto", main);
   if (!valinta.joukkue) { s.innerHTML = `<p class="tyhja">Alueella ei ole aktiivisia pelaajia.</p>`; return; }
   try {
     if (vl === "viikko") await tamaViikko(s, valinta.joukkue);
-    else if (vl === "pelaaja") pelaajaValinta(s, valinta.joukkue);
+    else if (vl === "pelaaja") await (pid ? pelaajaSivu(s, valinta.joukkue, pid) : pelaajaLista(s, valinta.joukkue));
     else testikehitys(s);
   } catch (e) { console.error(e); s.innerHTML = `<p class="pieni">Tietoja ei voitu ladata: ${esc(e.message || e)}</p>`; }
 }
 
 // ---------- Tämä viikko ----------
 async function tamaViikko(s, joukkue) {
-  const ctx = await laskeHuomio(joukkue);
+  const ctx = await huomioData(joukkue);
   const { pelaajat, nh, data, k, vk, tn } = ctx;
   const ids = pelaajat.map((p) => p.id);
   const tulevaVk = lisaaPv(vk, 7);
@@ -121,7 +150,7 @@ async function tamaViikko(s, joukkue) {
   s.innerHTML = `
     ${kiireet.length ? `<section class="paneeli ko-kiire ps-kiire" aria-label="Huomio heti">
       <h2 class="ko-h2">Huomio heti</h2>
-      <ul class="ku-huomiot">${kiireet.map((h) => `<li class="varoitus"><span aria-hidden="true">▲</span><span>${esc(h.teksti)}</span><span class="ps-kiire-napit"><a class="btn pieni-nappi" href="#/oma/${h.pelaajaId}">Avaa pelaaja</a><button type="button" class="btn pieni-nappi" data-kuittaa="${h.pelaajaId}" title="Merkitse hoidetuksi – poistuu kaikilta näkyvistä">✓ Kuittaa hoidetuksi</button></span></li>`).join("")}</ul>
+      <ul class="ku-huomiot">${kiireet.map((h) => `<li class="varoitus"><span aria-hidden="true">▲</span><span>${esc(h.teksti)}</span><span class="ps-kiire-napit"><a class="btn pieni-nappi" href="${pelaajaUrl(h.pelaajaId)}">Avaa pelaaja</a><button type="button" class="btn pieni-nappi" data-kuittaa="${h.pelaajaId}" title="Merkitse hoidetuksi – poistuu kaikilta näkyvistä">✓ Kuittaa hoidetuksi</button></span></li>`).join("")}</ul>
     </section>` : ""}
     ${kuitatut.length ? `<details class="paneeli ko-kuitatut"><summary>Kuitatut varoitukset (${kuitatut.length})</summary>
       <ul class="ku-huomiot">${kuitatut.map((h) => { const q = kuittaukset.get(h.pelaajaId); return `<li><span aria-hidden="true">✓</span><span>${esc(h.teksti)}<small class="pieni ko-kuittaaja">Kuittasi ${esc(valmentajanNimi(q.kuittaaja))} ${new Date(q.kuitattu).toLocaleString("fi-FI", { timeZone: "Europe/Helsinki", dateStyle: "short", timeStyle: "short" })}</small></span><button type="button" class="btn pieni-nappi" data-palauta="${h.pelaajaId}">Palauta</button></li>`; }).join("")}</ul>
@@ -160,7 +189,7 @@ async function tamaViikko(s, joukkue) {
     </section>
     <p class="pieni ps-arkisto">Sunnuntain koosteet ja maanantain IN/OUT-raportit: <a href="#/huone/raportit">Valmentajien huone → Raportit</a>.</p>`;
 
-  renderoiHuomio($("#ps-hu", s), ctx, null, { avaa: (pid) => { location.hash = `#/oma/${pid}`; } });
+  renderoiHuomio($("#ps-hu", s), ctx, null, { avaa: (pid) => { location.hash = pelaajaUrl(pid); } });
   $$("[data-tot]", s).forEach((b) => (b.onclick = () => { toteutunut = b.dataset.tot; tamaViikko(s, joukkue); }));
   $$("[data-kuittaa]", s).forEach((b) => (b.onclick = async () => {
     b.disabled = true;
@@ -175,15 +204,69 @@ async function tamaViikko(s, joukkue) {
   }));
 }
 
-// ---------- Pelaaja ja Testikehitys (vaiheet 2–3; siihen asti linkit nykyisiin sivuihin) ----------
-function pelaajaValinta(s, joukkue) {
-  const pelaajat = tila.pelaajat.filter((p) => p.joukkue_id === joukkue && p.aktiivinen && p.treeniprofiili !== "ei_b").sort((a, b) => nimi(a).localeCompare(nimi(b), "fi"));
-  s.innerHTML = `<section class="paneeli">
-    <h2 class="ko-h2">Valitse pelaaja</h2>
-    <p class="pieni">Pelaajan oma sivu kokoaa viikon, kuorman, tavoitteet, missiot ja testit. Tulossa: Treenikeskus ja syväsukellus samalle sivulle.</p>
-    <div class="ps-pelaajalista">${pelaajat.map((p) => `<a class="chip" href="#/oma/${p.id}">${esc(nimi(p))}</a>`).join("")}</div>
-  </section>`;
+// ---------- Pelaaja ----------
+async function pelaajaLista(s, joukkue) {
+  const ctx = await huomioData(joukkue);
+  s.innerHTML = `<section class="paneeli ps-pelaajat"><h2 class="ko-h2">Valitse pelaaja</h2>
+    <p class="pieni">Järjestys kuten Tämä viikko -välilehdellä: eniten huomiota tarvitsevat ylimpänä. Pelaajan sivulla ‹ › selaa seuraavaan samassa järjestyksessä.</p>
+    <div id="ps-hu"></div></section>`;
+  renderoiHuomio($("#ps-hu", s), ctx, null, { avaa: (pid) => { location.hash = pelaajaUrl(pid); } });
 }
+
+const SIGNAALIT = [["laasnaolo", "Läsnäolo"], ["suunnitelma", "Suunnitelma"], ["kuorma", "Kuorma"], ["kirjaukset", "Kirjaukset"], ["tavoitteet", "Tavoitteet"], ["missio", "Lyöntimissio"], ["testit", "Testikehitys"]];
+
+async function pelaajaSivu(s, joukkue, pid) {
+  const p = tila.pelaaja[pid];
+  const ctx = await huomioData(joukkue);
+  const jarj = ctx.tulos.map((x) => x.p);
+  if (!jarj.some((x) => x.id === pid)) jarj.push(p);   // esim. treeniprofiili "ei B:n treeneissä": ei listassa, mutta sivu aukeaa
+  const i = jarj.findIndex((x) => x.id === pid);
+  const ed = jarj[(i - 1 + jarj.length) % jarj.length], seur = jarj[(i + 1) % jarj.length];
+  const x = ctx.tulos.find((t) => t.p.id === pid);
+  const tk = kayttaaTreenikeskusta(p);
+  const osiot = OSIOT.filter(([k]) => k !== "treenikeskus" || tk);
+  const osio = osiot.some(([k]) => k === pelaajaOsio) ? pelaajaOsio : "yleiskuva";
+  const ika = p.syntymavuosi ? +new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Helsinki" }).slice(0, 4) - p.syntymavuosi : null;
+  const huomio = (t) => (t.huomio ? "● " : "");
+
+  s.innerHTML = `
+    <div class="ps-selain" role="group" aria-label="Pelaajan vaihto">
+      <a class="btn oma-nuoli" href="${pelaajaUrl(ed.id)}" aria-label="Edellinen pelaaja: ${esc(nimi(ed))}">‹</a>
+      <select id="ps-valitse" aria-label="Pelaaja">${ctx.tulos.map((t) => `<option value="${t.p.id}"${t.p.id === pid ? " selected" : ""}>${huomio(t)}${esc(nimi(t.p))}</option>`).join("")}${x ? "" : `<option value="${pid}" selected>${esc(nimi(p))}</option>`}</select>
+      <a class="btn oma-nuoli" href="${pelaajaUrl(seur.id)}" aria-label="Seuraava pelaaja: ${esc(nimi(seur))}">›</a>
+      <span class="pieni num">${i + 1}/${jarj.length}</span>
+      <a class="pieni ps-lista-linkki" href="#/pelaajaseuranta/pelaaja">Kaikki pelaajat</a>
+    </div>
+    <div class="oma-paa ps-pelaaja-paa">
+      ${kuva(p, true)}
+      <div style="flex:1;min-width:0">
+        <p class="oma-yla">${esc(ctx.jNimi)}${x?.huomio ? ' · <span class="ps-tarvitsee">tarvitsee huomiota</span>' : ""}</p>
+        <h1>${esc(nimi(p))}</h1>
+        <p class="pieni oma-ala">${ika ? `${ika} v · ` : ""}<span id="ps-sopimus"></span>${tk ? "Treenikeskus käytössä" : "Nimenhuuto"}</p>
+      </div>
+      <div class="oma-linkit">
+        ${p.pesistulokset_id ? `<a class="btn" href="#/minunpeli/${pid}">Minun pelini</a>` : ""}
+        <a class="btn" href="#/minunkehitys/${pid}">Kehitys</a>
+        <a class="btn" href="#/pelaaja/${pid}">Pelaajakortti</a>
+      </div>
+    </div>
+    ${x ? `<ul class="ps-signaalit" aria-label="Tilanne">${SIGNAALIT.filter(([a]) => x.sig[a]).map(([a, n]) => { const g = x.sig[a]; return `<li class="hu-solu hu-${g.tila}"><i aria-hidden="true"></i><span><b>${n}</b>${esc(g.teksti || "")}</span></li>`; }).join("")}</ul>`
+      : `<p class="pieni">Pelaaja ei ole ryhmän seurannassa (treeniprofiili ”ei B:n treeneissä” tai ei aktiivinen), joten liikennevaloja ei lasketa.</p>`}
+    <nav class="tk-valilehdet vh-valilehdet ps-osiot" aria-label="Pelaajan osiot">${osiot.map(([k, t]) => `<a class="chip" href="${pelaajaUrl(pid, k)}" aria-pressed="${osio === k}">${t}</a>`).join("")}</nav>
+    <div id="ps-osio"><p class="lataa">Ladataan…</p></div>`;
+
+  $("#ps-valitse", s).onchange = (e) => { location.hash = pelaajaUrl(e.target.value); };
+  haeSopimus(nimi(p)).then((so) => { const el = $("#ps-sopimus", s); if (el && so && !so.ilman) el.textContent = `${sopimusTeksti(so).split(" · ")[0].replace(/^S/, "s").replace(/^O/, "o")} · `; }).catch(() => {});
+  const el = $("#ps-osio", s);
+  if (osio === "viikko") return piirraPelaajanKeskus(el, pid);
+  if (osio === "treenikeskus") return piirraTreenikeskus(el, pid);
+  if (!x) { el.innerHTML = ""; return; }
+  el.innerHTML = `<section class="paneeli ps-syva hu-syva">${syvasukellus(x, ctx.jNimi, ctx.luokat, ctx.nimet, ctx.msu)}</section>`;
+  // syväsukelluksen linkit Pelaajat-näkymän sisään
+  $$(`a[href="#/oma/${pid}"]`, el).forEach((a) => { a.href = pelaajaUrl(pid, "viikko"); a.textContent = "Viikko ja ohjelma"; });
+  $$("[data-kv]", el).forEach((b) => (b.onclick = () => { asetaVertailuun(pid); location.hash = "#/huone/pelaaja"; }));
+}
+
 function testikehitys(s) {
   s.innerHTML = `<section class="paneeli">
     <h2 class="ko-h2">Testikehitys</h2>

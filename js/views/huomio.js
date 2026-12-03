@@ -146,7 +146,7 @@ export function renderoi(el, ctx, avaaVertailu, opt = {}) {
   $$("[data-kv]", el).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); avaaVertailu?.(b.dataset.kv); }));
 }
 
-function syvasukellus(x, jNimi, luokat, nimet, msu) {
+export function syvasukellus(x, jNimi, luokat, nimet, msu) {
   const { p, sig, prof, tav, muutokset, ms } = x;
   const lauseet = sanallinen({ etunimi: p.etunimi, indeksi: prof.indeksi, testit: prof.testit, luokat, nimet, ryhmaNimi: jNimi, signaalit: sig, kehitys: sig.testit });
   const tn = tanaanHki();

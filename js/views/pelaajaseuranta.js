@@ -7,12 +7,15 @@
 // Vaihe 2 (3.12.2026): Pelaaja – yksi sivu pelaajasta (#/pelaajaseuranta/pelaaja/<id>[/<osio>]): ‹ › selaa saman ryhmän
 // pelaajia samassa järjestyksessä kuin Tämä viikko -lista, osiot Yleiskuva (liikennevalot ja syväsukellus), Viikko ja
 // ohjelma (Pelaajien Keskus) ja Treenikeskus (MSU ja haastajaryhmä). Valittu osio säilyy pelaajaa vaihdettaessa.
+// Vaihe 3 (3.12.2026): Testikehitys (#/pelaajaseuranta/testit[/parantaneet]) – Kokonaisvertailu (pelaaja vs. valittava
+// vertailuryhmä) ja Eniten parantaneet (testi kerrallaan) valitun alueen pelaajista.
 import { sb, tila, nimi } from "../db.js";
 import { $, $$, esc, ilmoita, kuva } from "../util.js";
 import { laskeHuomio, renderoi as renderoiHuomio, syvasukellus } from "./huomio.js";
 import { piirraUpotettu as piirraPelaajanKeskus } from "./oma.js";
 import { piirraUpotettu as piirraTreenikeskus, kayttaaTreenikeskusta } from "./treenikeskus.js";
-import { asetaPelaaja as asetaVertailuun } from "./kokonaisvertailu.js";
+import { asetaPelaaja as asetaVertailuun, piirraKokonaisvertailu } from "./kokonaisvertailu.js";
+import { nayta as naytaKehittyneet } from "./kehittyneet.js";
 import { haeSopimus, sopimusTeksti } from "../keskus.js";
 import { lataaNimet, valmentajanNimi } from "../huomiointi.js";
 import { lisaaPv, kooste as laskeKooste, pvLyh, VKP, T, lyhytOtsikko } from "../kuormaydin.js";
@@ -25,6 +28,8 @@ const AVAIN = "kpl-pelaajat-valinta";
 let valinta = (() => { try { return JSON.parse(localStorage.getItem(AVAIN)) || {}; } catch { return {}; } })();
 let toteutunut = "nyt";   // nyt = tämä viikko, viime = edellinen viikko
 let pelaajaOsio = "yleiskuva";
+let testiOsio = "vertailu";
+const TESTIOSIOT = [["vertailu", "Kokonaisvertailu"], ["parantaneet", "Eniten parantaneet"]];
 const OSIOT = [["yleiskuva", "Yleiskuva"], ["viikko", "Viikko ja ohjelma"], ["treenikeskus", "Treenikeskus"]];
 const pelaajaUrl = (id, osio = pelaajaOsio) => `#/pelaajaseuranta/pelaaja/${id}${osio && osio !== "yleiskuva" ? `/${osio}` : ""}`;
 // liikennevalojen laskenta on raskas (12 vk dataa koko ryhmälle): sama tulos Tämä viikko- ja Pelaaja-välilehdille 3 min
@@ -51,8 +56,10 @@ export async function nayta(main, vl = "viikko", pid = null, osio = null) {
   if (!VALILEHDET.some(([k]) => k === vl)) vl = "viikko";
   const alueet = await omatValmennusalueet();
   if (!alueet.length) { main.innerHTML = `<h1>Pelaajat</h1><p class="ingressi">Tunnuksellesi ei ole vielä annettu valmennusaluetta (MSU tai PSU). Pyydä ylläpitäjää lisäämään se.</p>`; return; }
+  // Testikehitys: toinen osa on osio (vertailu / parantaneet), ei pelaaja
+  if (vl === "testit") { if (TESTIOSIOT.some(([k]) => k === pid)) testiOsio = pid; pid = null; }
   // pelaajan osoite valitsee pelaajan alueen ja ryhmän (jos se kuuluu omiin alueisiin)
-  const pp = pid && tila.pelaaja[pid];
+  const pp = vl === "pelaaja" && pid && tila.pelaaja[pid];
   if (pid && !pp) pid = null;
   if (pp) {
     const a = pp.joukkue_id === 3 ? "sp" : "psu";
@@ -85,7 +92,7 @@ export async function nayta(main, vl = "viikko", pid = null, osio = null) {
   try {
     if (vl === "viikko") await tamaViikko(s, valinta.joukkue);
     else if (vl === "pelaaja") await (pid ? pelaajaSivu(s, valinta.joukkue, pid) : pelaajaLista(s, valinta.joukkue));
-    else testikehitys(s);
+    else await testikehitys(s);
   } catch (e) { console.error(e); s.innerHTML = `<p class="pieni">Tietoja ei voitu ladata: ${esc(e.message || e)}</p>`; }
 }
 
@@ -264,13 +271,21 @@ async function pelaajaSivu(s, joukkue, pid) {
   el.innerHTML = `<section class="paneeli ps-syva hu-syva">${syvasukellus(x, ctx.jNimi, ctx.luokat, ctx.nimet, ctx.msu)}</section>`;
   // syväsukelluksen linkit Pelaajat-näkymän sisään
   $$(`a[href="#/oma/${pid}"]`, el).forEach((a) => { a.href = pelaajaUrl(pid, "viikko"); a.textContent = "Viikko ja ohjelma"; });
-  $$("[data-kv]", el).forEach((b) => (b.onclick = () => { asetaVertailuun(pid); location.hash = "#/huone/pelaaja"; }));
+  $$("[data-kv]", el).forEach((b) => (b.onclick = () => { asetaVertailuun(pid); testiOsio = "vertailu"; location.hash = "#/pelaajaseuranta/testit"; }));
 }
 
-function testikehitys(s) {
-  s.innerHTML = `<section class="paneeli">
-    <h2 class="ko-h2">Testikehitys</h2>
-    <p class="pieni">Tulossa tähän välilehteen: kokonaisvertailu ja eniten parantaneet yhdessä. Siihen asti:</p>
-    <p class="ps-pelaajalista"><a class="btn" href="#/huone/pelaaja">Kokonaisvertailu</a> <a class="btn" href="#/kehittyneet">Eniten parantaneet</a></p>
-  </section>`;
+// ---------- Testikehitys ----------
+async function testikehitys(s) {
+  const osio = testiOsio;
+  s.innerHTML = `
+    <nav class="tk-valilehdet vh-valilehdet ps-osiot" aria-label="Testikehitys">${TESTIOSIOT.map(([k, t]) => `<a class="chip" href="#/pelaajaseuranta/testit${k === "vertailu" ? "" : `/${k}`}" aria-pressed="${osio === k}">${t}</a>`).join("")}</nav>
+    <section class="paneeli ps-testit">
+      <p class="pieni ps-testit-ohje">${osio === "vertailu"
+        ? `Pelaajan kaikki testit T-pisteinä valittuun vertailuryhmään (ryhmän keskiarvo = 50) viimeisen 24 kk ajalta. Lisävertailuksi toinen pelaaja, ryhmän paras tai oma aiempi kausi. Pelaajan sivun Yleiskuvasta pääset tänne suoraan.`
+        : `Testi kerrallaan: pelaajan viimeisin testi verrattuna hänen edelliseen testiinsä samassa testissä, eniten parantanut ylimpänä. Rajaa viimeisimpään testipäivään, tähän testijaksoon (syksy = elo–joulu, kevät = tammi–heinä) tai kaikkiin.`}</p>
+      <div id="ps-testit"><p class="lataa">Ladataan testituloksia…</p></div>
+    </section>`;
+  const el = $("#ps-testit", s);
+  if (osio === "vertailu") await piirraKokonaisvertailu(el, [valinta.alue]);
+  else await naytaKehittyneet(el, valinta.alue === "sp" ? "superpesis" : "juniorit", null, { upotettu: true });
 }

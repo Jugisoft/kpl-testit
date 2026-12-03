@@ -15,7 +15,8 @@ const pros = (x) => (x == null ? "" : `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Ma
 
 let S = { ryhma: "superpesis", testi: null, rajaus: "paiva", ikaluokka: "" };
 
-export async function nayta(main, ryhma, testi) {
+// 3.12.2026: opt.upotettu = Pelaajat → Testikehitys (ei otsikkoa, osoite ei muutu)
+export async function nayta(main, ryhma, testi, opt = {}) {
   if (!(tila.valmennus || tila.admin || tila.psu)) {
     main.innerHTML = `<div class="paneeli jtt-tyhja"><h2>Kehittyneet</h2><p class="pieni">Näkymä on valmennukselle.</p></div>`;
     return;
@@ -42,10 +43,10 @@ export async function nayta(main, ryhma, testi) {
       .filter((x) => valinta[x.testi] === x.tarkenne && tila.pelaaja[x.pelaaja] && !tila.pelaaja[x.pelaaja].poistettu);
   }
 
-  main.innerHTML = `
+  main.innerHTML = `${opt.upotettu ? "" : `
     <div class="jtt-paa"><div><span class="jtt-yla">Testit · Kehittyneet</span><h1>Kehittyneet</h1>
       <p class="ingressi">Pelaajan viimeisin testi verrattuna hänen edelliseen testiinsä samassa testissä. Eniten parantanut ylimpänä.</p></div>
-      <div class="rivi"><a class="btn" href="#/testit/${S.ryhma}">Tulokset</a></div></div>
+      <div class="rivi"><a class="btn" href="#/testit/${S.ryhma}">Tulokset</a></div></div>`}
     <div class="jtt-ohjaimet" id="kh-ohjaimet"></div>
     <div id="kh-sisalto"></div>`;
 
@@ -58,9 +59,10 @@ export async function nayta(main, ryhma, testi) {
     const testit = tila.testit.filter((t) => vertailtavat.has(t.koodi));
     const viim = (t) => viimeisinPvm(D.filter((x) => x.testi === t)) || "";
     if (!testit.some((t) => t.koodi === S.testi)) S.testi = [...testit].sort((a, b) => viim(b.koodi).localeCompare(viim(a.koodi)) || a.jarjestys - b.jarjestys)[0]?.koodi || null;
-    history.replaceState(null, "", `#/kehittyneet/${S.ryhma}${S.testi ? "/" + S.testi : ""}`);
+    if (!opt.upotettu) history.replaceState(null, "", `#/kehittyneet/${S.ryhma}${S.testi ? "/" + S.testi : ""}`);
 
-    const ryhmaNapit = RYHMAT.filter(([k]) => !sallitut || sallitut.includes(k));
+    // upotettuna ryhmä tulee Pelaajat-näkymän MSU / PSU -valinnasta
+    const ryhmaNapit = opt.upotettu ? [] : RYHMAT.filter(([k]) => !sallitut || sallitut.includes(k));
     const optiot = LUOKAT.map(([l]) => [l, testit.filter((t) => t.luokka === l)]).concat([["", testit.filter((t) => !LUOKKANIMI[t.luokka])]])
       .filter(([, a]) => a.length)
       .map(([l, a]) => `<optgroup label="${esc(LUOKKANIMI[l] || "Muut")}">${a.sort((x, y) => x.jarjestys - y.jarjestys).map((t) => `<option value="${esc(t.koodi)}"${t.koodi === S.testi ? " selected" : ""}>${esc(t.nimi)}</option>`).join("")}</optgroup>`).join("");

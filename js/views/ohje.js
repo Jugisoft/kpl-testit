@@ -130,7 +130,7 @@ const SIVUT = [
       ["Cooper", "12 min juoksu, kierros 261 m. Syötössä voi kirjoittaa 11+110 (= 11 kierrosta + 110 m). Hapenottokyvyn arvio (ml/kg/min) = (matka − 504,9) ÷ 44,73."],
       ["Parempi kuin %", "Kuinka monta prosenttia vertailuryhmästä pelaaja on ohittanut kauden parhaalla tuloksellaan."],
     ] },
-  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261203-9",
+  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261203-10",
     mita: "KPL:n omat ulkopelin kuviot. Kirjasto tilannekansioittain (0-tilanne, 1-tilanne, 2-tilanne, Takatilanne), variaatiot vapaasti nimettäviä kansion sisällä.",
     kohdat: [
       ["Pikavalinta (puhelin)", "Puhelimella sivun ylälaidassa pomppuvalikot Tilanne ja Variaatio, joista kirjaston kuvion saa auki rullaamatta alas. ‹ › selaa saman tilanteen variaatioita. Koneella kirjasto on vasemmalla, joten valikkoa ei näytetä."],
@@ -199,6 +199,7 @@ const SIVUT = [
       ["Huomio heti", "Tämän viikon kovat kuormavaroitukset ylimpänä. Avaa pelaaja tai kuittaa hoidetuksi – kuittaus poistaa varoituksen kaikilta (sama kuin Viikkokoosteessa) ja näkyy Kuitatut-listassa kuittaajan nimellä."],
       ["Pelaajat", "Pelaaja per rivi liikennevaloin (läsnäolo tai MSU:lla oma suunnitelma, kuorma, kirjaukset, tavoitteet, lyöntimissio, testikehitys), eniten huomiota tarvitsevat ylimpänä. Rivin klikkaus avaa pelaajan Pelaaja-välilehdelle. Puhelimella rivillä näkyvät nimi ja kuusi palloa samassa järjestyksessä."],
       ["Pelaaja-välilehti", "Yksi sivu pelaajasta (3.12.2026). Yläreunassa ‹ › ja valikko vaihtavat pelaajaa samassa järjestyksessä kuin Tämä viikko -lista (● = tarvitsee huomiota), ja valittu osio säilyy – voit käydä koko ryhmän läpi esim. Viikko ja ohjelma -osiossa. Pelaajan tilanne liikennevaloina tekstin kanssa. Osiot: Yleiskuva (sanallinen analyysi, kuorma 12 viikkoa, tavoitteet, lyöntimissiot ja testikehitys), Viikko ja ohjelma (pelaajan oma Keskus: tilannekortit, huomiointi, viesti, viikko ja kuorma, ohjelma, tavoitteet, testit) ja Treenikeskus (miehet ja haastajaryhmä: suunnitelmat ja toteutuneet treenit)."],
+      ["Testikehitys-välilehti", "Kaksi osiota (3.12.2026): Kokonaisvertailu – pelaajan kaikki testit T-pisteinä valittuun vertailuryhmään (oma joukkue, ikäluokka, treeniryhmä, koko alue tai kaikki; ryhmän keskiarvo = 50), lisävertailuna toinen pelaaja, ryhmän paras tai oma aiempi kausi. Eniten parantaneet – testi kerrallaan viimeisin tulos vs. edellinen, eniten parantanut ylimpänä, rajaus viimeisimpään testipäivään, testijaksoon tai kaikkiin. Molemmat näyttävät valitun alueen (MSU / PSU) pelaajat. Pelaajan Yleiskuvan Kokonaisvertailu-nappi avaa vertailun suoraan hänestä."],
       ["Arkisto", "Sunnuntain koosteet ja maanantain IN/OUT-raportit ovat Valmentajien huoneen Raportit-välilehdellä."],
     ] },
   { id: "huone", nimi: "Valmentajien huone", linkki: "#/huone",

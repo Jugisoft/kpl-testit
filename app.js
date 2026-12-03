@@ -31,6 +31,7 @@ import * as seuranta from "./js/views/seuranta.js";
 import * as talvisuper from "./js/views/talvisuper.js";
 import * as treenikeskus from "./js/views/treenikeskus.js";
 import * as huone from "./js/views/huone.js";
+import * as pelaajaseuranta from "./js/views/pelaajaseuranta.js";
 import { paivitaMerkki } from "./js/raportit.js";
 import { lukemattomienMaara } from "./js/viestit.js";
 import { naytaTiedotteet } from "./js/tiedotteet.js";
@@ -60,6 +61,7 @@ const reitit = [
   { polku: /^\/ohjelmat(?:\/([\w-]+))?$/, nakyma: ohjelmat },
   { polku: /^\/treenikeskus(?:\/([\w-]+))?$/, nakyma: treenikeskus },
   { polku: /^\/huone(?:\/([a-z]+))?(?:\/([\w-]+))?$/, nakyma: huone, osio: "huone" },
+  { polku: /^\/pelaajaseuranta(?:\/([a-z]+))?$/, nakyma: pelaajaseuranta, osio: "kooste" },
   { polku: /^\/kerrat$/, nakyma: kerrat, osio: "testit" },
   { polku: /^\/syota\/([\w-]+)$/, nakyma: syotto, osio: "testit" },
   { polku: /^\/kerta\/([\w-]+)$/, nakyma: kerta, osio: "testit" },
@@ -121,7 +123,7 @@ const RYHMAT = [
   ["Valmennus", [
     ["Oma peli", "#/muistio/KPL/yleiskuva", "muistio", (p) => /^\/(muistio|huomio)/.test(p) && !onVastustaja(p)],
     ["Vastustajat", "#/muistio/vastustajat", "vastustajat", onVastustaja],
-    ["Pelikirja", "pelikirja.html?v=20261203-5", "pelikirja", () => false],
+    ["Pelikirja", "pelikirja.html?v=20261203-7", "pelikirja", () => false],
   ]],
   ["Analyysi", [
     ["Analyysi", "#/analyysi", "analyysi", (p) => p === "/analyysi"],
@@ -145,7 +147,7 @@ const RYHMAT_PSU = [
   ]],
 ];
 const ALAPALKKI_PSU = [["Testit", "#/testit/juniorit", "testit"], ["Juoksu", "#/juoksu/30m/juniorit", "juoksuodotus"], ["Pelaajat", "#/pelaajat", "muistio"], ["Vertailu", "#/vertailu", "analyysi"]];
-const PSU_SALLITTU = (polku, r) => r?.osio === "testit" || /^\/(huone|oma|kooste|seuranta|treenit|treenikeskus|ohjelmat|lyonnit|ohje|korjaamo|kirjaudu)/.test(polku);
+const PSU_SALLITTU = (polku, r) => r?.osio === "testit" || /^\/(huone|pelaajaseuranta|oma|kooste|seuranta|treenit|treenikeskus|ohjelmat|lyonnit|ohje|korjaamo|kirjaudu)/.test(polku);
 // Juniori-pelaaja (1.11.2026): oma Keskus, junioreiden testit (luku), lyöntipäiväkirja
 const OMA = ["Oma Keskus", "#/oma", "oma", (p) => /^\/oma/.test(p)];
 const TREENIT = ["Treenipäiväkirja", "#/treenit", "treeni", (p) => /^\/treenit/.test(p)];
@@ -188,8 +190,12 @@ function valikko() {
   // 28.11.2026: Valmentajien huone – valmennuksen oma osio (muistiot, palaverit, tehtävät) ja valmentajan työkalut
   // 28.11.2026 (Jugi): Valmennus on ylätason ryhmä, Valmentajien huone sen alla; valmentajan työkalut huoneen alasivuina
   const omaPolku = !(tila.omaPelaaja || tila.spPelaaja);   // #/oma = Pelaajien Keskus vain, jos tunnukseen ei ole liitetty pelaajaa
-  const HUONE = ["Valmentajien huone", "#/huone", "huone", (p) => /^\/(huone|kooste|seuranta|lyonnit\/seuranta)/.test(p) || (omaPolku && /^\/oma/.test(p)), [
+  // 3.12.2026 (Jugi): Pelaajat – yksi paikka pelaajaseurannalle (korvaa vaiheittain alla olevat seurantasivut).
+  // Valikossa aluksi vain ylläpitäjälle (myös Katso käyttäjänä -tilassa); osoite toimii kaikille valmentajille. Avaa kaikille: PELAAJAT_KAIKILLE = true.
+  const PELAAJAT_KAIKILLE = false;
+  const HUONE = ["Valmentajien huone", "#/huone", "huone", (p) => /^\/(huone|pelaajaseuranta|kooste|seuranta|lyonnit\/seuranta)/.test(p) || (omaPolku && /^\/oma/.test(p)), [
     ["Huone", "#/huone", (p) => /^\/huone/.test(p) && !/^\/huone\/(pelaaja|analyysi)/.test(p)],
+    ...(PELAAJAT_KAIKILLE || tila.oikeaAdmin ? [["Pelaajat (uusi)", "#/pelaajaseuranta", (p) => /^\/pelaajaseuranta/.test(p)]] : []),
     ["Pelaaja-analyysi", "#/huone/pelaaja", (p) => /^\/huone\/(pelaaja|analyysi)/.test(p)],
     ["Pelaajien Keskus", "#/oma", (p) => /^\/oma/.test(p)],
     ["Viikkokooste", "#/kooste", (p) => /^\/kooste/.test(p)],

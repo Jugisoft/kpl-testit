@@ -3289,3 +3289,73 @@ button.linkki:hover { color: var(--red); }
 .mi-arvolista li { display: grid; grid-template-columns: 1fr auto 28px; gap: 10px; align-items: center; font-size: 14px; }
 @media (max-width: 640px) { .mi-iso .num { font-size: 38px; } .mi-ruudukko { grid-template-columns: 1fr; } }
 .mi-akseli-tav { color: var(--ink-3); letter-spacing: .02em; }
+
+/* Pelaajat (3.12.2026): Valmentajien huoneen pelaajaseuranta – Tämä viikko */
+.ps-suodatin { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.ps-suodatin .pieni-chipit { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.ps-kiire { margin-top: 16px; }
+.ps-kiire .ku-huomiot li { grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; }
+.ps-kiire-napit { display: flex; gap: 6px; flex-wrap: nowrap; }
+.ps-kiire-napit .btn { white-space: nowrap; }
+.ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.ps-otsikko { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.ps-otsikko .ko-h2 { margin: 0; }
+.ps-otsikko p { margin: 2px 0 0; }
+.ps-otsikko .pieni-chipit { display: flex; }
+.ps-kpi { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.ps-kpi b { font-size: 26px; }
+.ps-paivat { list-style: none; margin: 0; padding: 0; display: grid; }
+.ps-pv { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-2); }
+.ps-pv-nimi { color: var(--ink-2); font-size: 14px; }
+.ps-pv-nimi b { text-transform: capitalize; color: var(--ink); }
+.ps-tanaan { background: rgba(245,168,0,.06); border-radius: 6px; padding-left: 6px; padding-right: 6px; }
+.ps-tanaan .ps-pv-nimi b { color: var(--kpl); }
+.ps-vapaa { padding: 4px 0; }
+.ps-tapahtumat, .ps-ohjelmat { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ps-tap { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+.ps-tap i { width: 10px; height: 10px; border-radius: 50%; }
+.ps-tap-nimi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-tap-os { color: var(--ink-2); font-size: 15px; white-space: nowrap; }
+.ps-tarkea .ps-tap-nimi { font-weight: 600; }
+.ps-t-peruttu .ps-tap-nimi { text-decoration: line-through; color: var(--ink-3); }
+.ps-t-peruttu .ps-tap-os { color: var(--ink-3); }
+.ps-ohjelmat { margin-top: 4px; }
+.ps-ohjelmat li { font-size: 13px; color: var(--ink-2); padding-left: 18px; position: relative; }
+.ps-ohjelmat li::before { content: "▸"; position: absolute; left: 2px; color: var(--kpl); }
+.ps-ohjelmat small { color: var(--ink-3); }
+.ps-omat { margin: 4px 0 0; color: var(--ink-3); }
+.ps-viikolle { margin: 0 0 8px; }
+.ps-pelaajat { margin-top: 16px; }
+.ps-pelaajat > .pieni { margin-top: 0; }
+.ps-mobiili-selite { display: none; }
+.ps-arkisto { margin-top: 10px; }
+.ps-pelaajalista { display: flex; flex-wrap: wrap; gap: 6px; }
+.hu-rivi.hu-avaa { grid-template-columns: minmax(170px, 1.4fr) repeat(6, minmax(120px, 1fr)) 84px 20px; }
+.hu-avaa .hu-nuoli { color: var(--ink-3); font-size: 20px; line-height: 1; }
+.hu-rivi.hu-avaa:not(.hu-otsikot):hover .hu-nuoli { color: var(--kpl); }
+.piilo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 1100px) { .ps-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .ps-suodatin { align-items: flex-start; }
+  .ps-suodatin .pieni-chipit { justify-content: flex-start; }
+  .ps-kiire .ku-huomiot li { grid-template-columns: 22px minmax(0, 1fr); }
+  .ps-kiire-napit { grid-column: 2; flex-wrap: wrap; }
+  .ps-pv { grid-template-columns: 48px 1fr; gap: 8px; }
+  .ps-pv-nimi { display: flex; flex-direction: column; line-height: 1.25; }
+  .ps-pv-nimi .num { font-size: 13px; color: var(--ink-3); }
+  .ps-kpi { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ps-kpi > div { padding: 8px 10px; }
+  .ps-pelaajat .hu-kpi { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ps-pelaajat .hu-kpi > div { padding: 6px 8px; }
+  .ps-pelaajat .hu-kpi b { font-size: 22px; }
+  .ps-pelaajat .hu-kpi span { font-size: 11px; line-height: 1.3; }
+  .ps-tap { grid-template-columns: 10px 1fr; }
+  .ps-tap-os { grid-column: 2; font-size: 14px; }
+  .ps-mobiili-selite { display: inline; }
+  /* pelaajarivit puhelimella: nimi + kuusi palloa + nuoli, ei vaakavieritystä */
+  .hu-rivi.hu-avaa { grid-template-columns: 1fr repeat(6, 18px) 14px; min-width: 0; gap: 6px; padding: 10px; }
+  .hu-rivi.hu-avaa > :nth-child(8) { display: none; }
+  .hu-avaa .hu-solu { font-size: 0; justify-content: center; }
+  .hu-avaa.hu-otsikot { display: none; }
+  .hu-avaa .hu-nimi { font-size: 15px; min-width: 0; }
+}

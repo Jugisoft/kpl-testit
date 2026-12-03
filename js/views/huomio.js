@@ -29,6 +29,12 @@ export async function piirraHuomio(el, alueet, avaaVertailu) {
 }
 
 async function piirraJoukkue(el, joukkue, avaaVertailu) {
+  renderoi(el, await laskeHuomio(joukkue), avaaVertailu);
+}
+
+// 3.12.2026: laskenta erikseen, jotta Pelaajat-näkymän Tämä viikko -välilehti käyttää samaa dataa (yksi lataus).
+// Kalenteri haetaan seuraavan viikon loppuun asti (tuleva viikko treenien suunnitteluun).
+export async function laskeHuomio(joukkue) {
   const msu = joukkue === 3;
   const jNimi = tila.joukkueet.find((j) => j.id === joukkue)?.nimi || "";
   const pelaajat = tila.pelaajat.filter((p) => p.joukkue_id === joukkue && p.aktiivinen && p.treeniprofiili !== "ei_b").sort((a, b) => nimi(a).localeCompare(nimi(b), "fi"));
@@ -36,7 +42,7 @@ async function piirraJoukkue(el, joukkue, avaaVertailu) {
   const tn = tanaanHki(), alku = lisaaPv(tn, -84), vk = maanantai(tn);
 
   const [nh, rivit, tavRes, lyojat, hm, sairRes, ohjRes] = await Promise.all([
-    haeKalenteri(joukkue, alku, lisaaPv(tn, 7)),
+    haeKalenteri(joukkue, alku, lisaaPv(vk, 13)),
     lataaTulokset().then(testiParhaat),
     sb.from("tavoitteet").select("*").in("pelaaja_id", ids),
     sb.rpc("lyojat_pelaajat"),
@@ -46,7 +52,7 @@ async function piirraJoukkue(el, joukkue, avaaVertailu) {
   ]);
   const testipaivat = {};
   for (const t of rivit) if (t.pvm >= alku && t.pvm <= tn && ids.includes(t.pelaaja)) (testipaivat[t.pelaaja] ||= new Set()).add(t.pvm);
-  const data = await haeKuormaRivit(pelaajat, nh.tapahtumat || [], alku, lisaaPv(tn, 7), Object.fromEntries(Object.entries(testipaivat).map(([k, v]) => [k, [...v]])));
+  const data = await haeKuormaRivit(pelaajat, nh.tapahtumat || [], alku, lisaaPv(vk, 13), Object.fromEntries(Object.entries(testipaivat).map(([k, v]) => [k, [...v]])));
   const k = laskeKooste(pelaajat.map((p) => ({ id: p.id, nimi: nimi(p), profiili: p.treeniprofiili, rivit: data.tulos[p.id] })), vk, tn);
   const kRivi = Object.fromEntries(k.rivit.map((r) => [r.id, r]));
 
@@ -106,10 +112,11 @@ async function piirraJoukkue(el, joukkue, avaaVertailu) {
     return { p, sig, piste: pisteet(sig) + (tarvitseeHuomiota(sig) ? 10 : 0), huomio: tarvitseeHuomiota(sig), tav, muutokset, prof, sair, hmViim, rivit: data.tulos[p.id] || [], ms: missiot[p.id] || [] };
   }).sort((a, b) => b.piste - a.piste || nimi(a.p).localeCompare(nimi(b.p), "fi"));
 
-  renderoi(el, { tulos, msu, jNimi, luokat, nimet }, avaaVertailu);
+  return { tulos, msu, jNimi, luokat, nimet, joukkue, pelaajat, nh, data, k, vk, tn };
 }
 
-function renderoi(el, ctx, avaaVertailu) {
+// opt.avaa(pid): rivin klikkaus avaa pelaajan (Pelaajat-näkymä); ilman sitä rivi avaa syväsukelluksen paikalleen
+export function renderoi(el, ctx, avaaVertailu, opt = {}) {
   const { tulos, msu, jNimi, luokat, nimet } = ctx;
   const sarakkeet = [[msu ? "suunnitelma" : "laasnaolo", msu ? "Suunnitelma" : "Läsnäolo"], ["kuorma", "Kuorma"], ["kirjaukset", "Kirjaukset"], ["tavoitteet", "Tavoitteet"], ["missio", "Lyöntimissio"], ["testit", "Testikehitys"]];
   const lkm = (avain, tila_) => tulos.filter((x) => x.sig[avain]?.tila === tila_).length;
@@ -123,18 +130,18 @@ function renderoi(el, ctx, avaaVertailu) {
       <div><b class="num">${tulos.filter((x) => x.sair).length}</b><span>sairauspäiviä 2 vk</span></div>
     </div>
     <div class="hu-taulu" role="table" aria-label="Kuka tarvitsee huomiota – ${esc(jNimi)}">
-      <div class="hu-rivi hu-otsikot" role="row"><span role="columnheader">Pelaaja</span>${sarakkeet.map(([, n]) => `<span role="columnheader">${n}</span>`).join("")}<span role="columnheader">Huomioitu</span></div>
+      <div class="hu-rivi hu-otsikot${opt.avaa ? " hu-avaa" : ""}" role="row"><span role="columnheader">Pelaaja</span>${sarakkeet.map(([, n]) => `<span role="columnheader">${n}</span>`).join("")}<span role="columnheader">Huomioitu</span>${opt.avaa ? '<span role="columnheader"><span class="piilo">Avaa</span></span>' : ""}</div>
       ${tulos.map((x) => `
-      <div class="hu-rivi${auki === x.p.id ? " auki" : ""}" role="row" data-hp="${x.p.id}" tabindex="0" aria-expanded="${auki === x.p.id}">
+      <div class="hu-rivi${opt.avaa ? " hu-avaa" : auki === x.p.id ? " auki" : ""}" role="row" data-hp="${x.p.id}" tabindex="0"${opt.avaa ? ` aria-label="Avaa ${esc(nimi(x.p))}"` : ` aria-expanded="${auki === x.p.id}"`}>
         <span role="cell" class="hu-nimi">${x.huomio ? '<i class="hu-lippu" title="Tarvitsee huomiota: vähintään kaksi punaista signaalia tai punainen kuorma"></i>' : ""}${esc(nimi(x.p))}${x.sair ? ` <span title="Sairauspäiviä ${pvmLyhyt(x.sair.alku)}–${pvmLyhyt(x.sair.loppu)}">🤒</span>` : ""}</span>
         ${sarakkeet.map(([a]) => { const g = x.sig[a] || { tila: "ei", teksti: "" }; return `<span role="cell" class="hu-solu hu-${g.tila}" title="${esc(VARI[g.tila])}"><i aria-hidden="true"></i>${esc(g.teksti)}</span>`; }).join("")}
-        <span role="cell" class="hu-solu pieni">${x.hmViim ? pvmLyhyt(x.hmViim) : "yli 8 vk"}</span>
+        <span role="cell" class="hu-solu pieni">${x.hmViim ? pvmLyhyt(x.hmViim) : "yli 8 vk"}</span>${opt.avaa ? '<span role="cell" class="hu-nuoli" aria-hidden="true">›</span>' : ""}
       </div>
-      ${auki === x.p.id ? `<div class="hu-syva" role="row"><div role="cell">${syvasukellus(x, jNimi, luokat, nimet, msu)}</div></div>` : ""}`).join("")}
+      ${!opt.avaa && auki === x.p.id ? `<div class="hu-syva" role="row"><div role="cell">${syvasukellus(x, jNimi, luokat, nimet, msu)}</div></div>` : ""}`).join("")}
     </div>
     <p class="pieni kv-selite">Punainen = huomio nyt, keltainen = seuraa, vihreä = kunnossa, harmaa = ei vielä dataa tai odottaa testiä. Punainen pallo nimen edessä = tarvitsee huomiota (vähintään kaksi punaista signaalia tai punainen kuorma); heistä ja muista eniten huomiota tarvitsevat ylimpänä. Kuorma = viimeisen 7 päivän kuorma suhteessa pelaajan omaan 4 viikon tasoon (kuten Viikkokoosteessa). ${msu ? "Suunnitelma = oman Treenikeskus-suunnitelman päivistä tehtyjä 4 viikossa." : "Läsnäolo = ryhmätreenit 4 viikossa Nimenhuudon mukaan."} Testikehitys = viimeisin tulos vs. edellinen; muutos lasketaan todelliseksi, kun se on vähintään ${String(SWC).replace(".", ",")} × ryhmän hajonta. Avaa pelaaja klikkaamalla.</p>`;
 
-  const avaa = (pid) => { auki = auki === pid ? null : pid; renderoi(el, ctx, avaaVertailu); };
+  const avaa = opt.avaa || ((pid) => { auki = auki === pid ? null : pid; renderoi(el, ctx, avaaVertailu); });
   $$("[data-hp]", el).forEach((r) => { r.onclick = () => avaa(r.dataset.hp); r.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); avaa(r.dataset.hp); } }; });
   $$("[data-kv]", el).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); avaaVertailu?.(b.dataset.kv); }));
 }

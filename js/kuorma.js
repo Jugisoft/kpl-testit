@@ -40,7 +40,7 @@ export async function haeKuormaRivit(pelaajat, nh, alku, loppu, testipaivat = {}
     sb.from("rasitusarviot").select("pelaaja_id,uid,rpe").in("pelaaja_id", ids).then((r) => r, () => ({ data: [] })),
   ]);
   const virhe = omat.error || poissa.error;
-  return { virhe, ohjelmat, omat: omat.data || [], poissa: poissa.data || [], tulos: Object.fromEntries(pelaajat.map((p) => [p.id, kokoa({
+  return { virhe, ohjelmat, omat: omat.data || [], poissa: poissa.data || [], ilmo: ilmo.data || [], tulos: Object.fromEntries(pelaajat.map((p) => [p.id, kokoa({
     nh, ohjelmat,
     poissa: new Set((poissa.data || []).filter((x) => x.pelaaja_id === p.id).map((x) => x.uid)),
     out: new Set((ilmo.data || []).filter((x) => x.pelaaja_id === p.id && x.tila === "OUT").map((x) => x.uid)),

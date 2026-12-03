@@ -31,6 +31,7 @@ import * as seuranta from "./js/views/seuranta.js";
 import * as talvisuper from "./js/views/talvisuper.js";
 import * as treenikeskus from "./js/views/treenikeskus.js";
 import * as huone from "./js/views/huone.js";
+import { paivitaMerkki } from "./js/raportit.js";
 import { lukemattomienMaara } from "./js/viestit.js";
 import { naytaTiedotteet } from "./js/tiedotteet.js";
 
@@ -120,7 +121,7 @@ const RYHMAT = [
   ["Valmennus", [
     ["Oma peli", "#/muistio/KPL/yleiskuva", "muistio", (p) => /^\/(muistio|huomio)/.test(p) && !onVastustaja(p)],
     ["Vastustajat", "#/muistio/vastustajat", "vastustajat", onVastustaja],
-    ["Pelikirja", "pelikirja.html?v=20261203-1", "pelikirja", () => false],
+    ["Pelikirja", "pelikirja.html?v=20261203-2", "pelikirja", () => false],
   ]],
   ["Analyysi", [
     ["Analyysi", "#/analyysi", "analyysi", (p) => p === "/analyysi"],
@@ -374,6 +375,8 @@ async function reititä() {
     main.innerHTML = `<h1>Jokin meni pieleen</h1><p class="ingressi">${esc(e.message || e)}</p><p><a class="btn" href="#/">Etusivulle</a></p>`;
   }
   if (id === navId) sivu.focus({ preventScroll: true });
+  // 3.12.2026: lukemattomien raporttien merkki valikkoon (Valmentajien huone)
+  if (id === navId && tila.ohjaaja) paivitaMerkki();
 }
 
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";

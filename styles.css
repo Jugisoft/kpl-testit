@@ -3221,3 +3221,12 @@ button.linkki:hover { color: var(--red); }
 .vh-av-otsikko { font: 700 20px/1.1 "Barlow Condensed", system-ui, sans-serif; }
 .vh-avattava > summary:hover .vh-av-otsikko { color: var(--kpl); }
 .vh-avattava > #vh-hu { padding: 0 16px 16px; }
+
+/* 3.12.2026: Valmentajien huoneen raportit */
+.nav-merkki { margin-left: auto; min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; }
+#alapalkki a { position: relative; }
+#alapalkki .nav-merkki { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; }
+.vh-uusi-merkki { display: inline-block; padding: 0 6px; border-radius: 8px; background: var(--kpl); color: var(--musta); font-size: 11px; font-weight: 700; }
+.vh-raportti-uusi strong { font-weight: 800; }
+.vh-uudet-raportit { margin-bottom: 16px; border-left: 4px solid var(--kpl); }
+.vh-raportti-kehys { display: block; width: 100%; min-height: 400px; border: 0; border-radius: 10px; background: #f3f4f6; }

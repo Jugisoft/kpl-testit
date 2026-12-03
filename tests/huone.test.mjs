@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { omatAlueet, nakyyko, tehtavanTila, jarjestaTehtavat, lueTehtavarivi, etsiJasen } from "../js/huoneydin.js";
+import { omatAlueet, nakyyko, tehtavanTila, jarjestaTehtavat, lueTehtavarivi, etsiJasen, lukemattomat } from "../js/huoneydin.js";
 
 const admin = { email: "a@x", rooli: "admin", valmennusalue: [] };
 const juuso = { email: "j@x", rooli: "valmentaja", valmennusalue: ["sp"] };
@@ -52,4 +52,12 @@ test("vastuuhenkilön haku nimellä", () => {
   assert.equal(etsiJasen("juuso", jas).email, "j@x");
   assert.equal(etsiJasen("Anssi Lammila", jas).email, "an@x");
   assert.equal(etsiJasen("Pekka", jas), null);
+});
+
+test("lukemattomat raportit", () => {
+  const nyt = Date.parse("2026-12-07T08:00:00Z");
+  const r = [{ id: "a", luotu: "2026-12-07T05:30:00Z" }, { id: "b", luotu: "2026-12-06T10:00:00Z" }, { id: "c", luotu: "2026-09-01T10:00:00Z" }];
+  assert.deepEqual(lukemattomat(r, [], nyt).map((x) => x.id), ["a", "b"]);
+  assert.deepEqual(lukemattomat(r, ["a"], nyt).map((x) => x.id), ["b"]);
+  assert.deepEqual(lukemattomat([], ["a"], nyt), []);
 });

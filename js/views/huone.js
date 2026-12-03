@@ -6,9 +6,10 @@ import { $, $$, esc, ilmoita } from "../util.js";
 import { md, aikaSitten, pvmFi } from "../keskus.js";
 import { piirraKokonaisvertailu, asetaPelaaja } from "./kokonaisvertailu.js";
 import { piirraHuomio } from "./huomio.js";
+import { haeRaportit, haeRaportti, merkitseLuetuksi, lukemattomat, tyyppiNimi, paivitaMerkki } from "../raportit.js";
 import { alueNimi, omatAlueet, nakyyko, tehtavanTila, jarjestaTehtavat, lueTehtavarivi, etsiJasen } from "../huoneydin.js";
 
-const VALILEHDET = [["yleiskuva", "Yleiskuva"], ["muistiot", "Muistiinpanot"], ["palaverit", "Palaverit"], ["tehtavat", "Tehtävät"]];
+const VALILEHDET = [["yleiskuva", "Yleiskuva"], ["raportit", "Raportit"], ["muistiot", "Muistiinpanot"], ["palaverit", "Palaverit"], ["tehtavat", "Tehtävät"]];
 const ERILLISET = { pelaaja: "Pelaaja-analyysi" };   // työkaluista avattavat sivut (ei välilehteä)
 const ALUE_AVAIN = "kpl-huone-alue";
 const TILA_NIMI = { myohassa: "myöhässä", tanaan: "tänään", pian: "pian", myohemmin: "", avoin: "", tehty: "tehty" };
@@ -26,15 +27,16 @@ const alueenPelaajat = (alue) => tila.pelaajat.filter((p) => p.aktiivinen !== fa
 export const kayttaaHuonetta = () => tila.ohjaaja;
 
 async function lataa() {
-  const [j, m, t] = await Promise.all([
+  const [j, m, t, r] = await Promise.all([
     sb.rpc("valmennuksen_jasenet"),
     sb.from("valmennus_muistiot").select("*").order("pvm", { ascending: false }).order("luotu", { ascending: false }).limit(500),
     sb.from("valmennus_tehtavat").select("*").order("luotu", { ascending: false }).limit(1000),
+    haeRaportit().catch(() => ({ raportit: [], luetut: [] })),
   ]);
   for (const r of [j, m, t]) if (r.error) throw r.error;
   const jasenet = j.data || [];
   const mina = jasenet.find((x) => x.email === omaEmail()) || { email: omaEmail(), rooli: tila.rooli, valmennusalue: [] };
-  D = { jasenet, mina, muistiot: m.data.filter((x) => nakyyko(x, mina)), tehtavat: t.data.filter((x) => omatAlueet(mina).includes(x.alue)) };
+  D = { jasenet, mina, muistiot: m.data.filter((x) => nakyyko(x, mina)), tehtavat: t.data.filter((x) => omatAlueet(mina).includes(x.alue)), raportit: r.raportit.filter((x) => omatAlueet(mina).includes(x.alue)), luetut: r.luetut };
   const tallessa = sessionStorage.getItem(ALUE_AVAIN);
   st.alue = tallessa && (tallessa === "kaikki" || omatAlueet(mina).includes(tallessa)) ? tallessa : "kaikki";
 }
@@ -50,6 +52,7 @@ export async function nayta(main, vl = "yleiskuva", id) {
     return;
   }
   if (vl === "m" && id) return naytaMuistio(main, id);
+  if (vl === "raportit" && id) return naytaRaportti(main, id);
   if (vl === "analyysi") vl = "pelaaja";   // vanha osoite
   if (!VALILEHDET.some(([k]) => k === vl) && !ERILLISET[vl]) vl = "yleiskuva";
   const valinnat = alueet.filter((a) => a !== "yhteinen").length > 1 ? ["kaikki", ...alueet] : [];
@@ -59,13 +62,14 @@ export async function nayta(main, vl = "yleiskuva", id) {
       <p class="ingressi">Vain valmennukselle. Pelaajat eivät näe tätä osiota. ${alueet.filter((a) => a !== "yhteinen").map(alueMerkki).join(" ")}</p></div>
       ${valinnat.length ? `<div class="vh-aluevalinta pieni-chipit" role="group" aria-label="Alue">${valinnat.map((a) => `<button type="button" class="chip" data-alue="${a}" aria-pressed="${st.alue === a}">${a === "kaikki" ? "Kaikki" : esc(alueNimi(a))}</button>`).join("")}</div>` : ""}
     </header>
-    <nav class="tk-valilehdet vh-valilehdet" aria-label="Valmentajien huone">${VALILEHDET.map(([k, t]) => `<a class="chip" href="#/huone/${k}" aria-pressed="${vl === k}">${t}${k === "tehtavat" && omatAvoimet().length ? ` <b class="vh-luku">${omatAvoimet().length}</b>` : ""}</a>`).join("")}</nav>
+    <nav class="tk-valilehdet vh-valilehdet" aria-label="Valmentajien huone">${VALILEHDET.map(([k, t]) => `<a class="chip" href="#/huone/${k}" aria-pressed="${vl === k}">${t}${k === "tehtavat" && omatAvoimet().length ? ` <b class="vh-luku">${omatAvoimet().length}</b>` : ""}${k === "raportit" && uudet().length ? ` <b class="vh-luku" title="lukemattomat raportit">${uudet().length}</b>` : ""}</a>`).join("")}</nav>
     <div id="vh-sisalto"></div>`;
   $$("[data-alue]", main).forEach((b) => (b.onclick = () => { st.alue = b.dataset.alue; sessionStorage.setItem(ALUE_AVAIN, st.alue); nayta(main, vl); }));
   const s = $("#vh-sisalto", main);
-  ({ yleiskuva, muistiot: () => lista(s, "muistiinpano"), palaverit: () => lista(s, "palaveri"), tehtavat, pelaaja: pelaajaAnalyysi })[vl](s, main);
+  ({ yleiskuva, raportit: raporttiLista, muistiot: () => lista(s, "muistiinpano"), palaverit: () => lista(s, "palaveri"), tehtavat, pelaaja: pelaajaAnalyysi })[vl](s, main);
 }
 
+const uudet = () => lukemattomat(D.raportit, D.luetut).filter(alueella);
 const omatAvoimet = () => D.tehtavat.filter((t) => !t.tehty && t.vastuu === D.mina.email);
 
 // ---------- Yleiskuva ----------
@@ -86,7 +90,10 @@ function yleiskuva(s) {
     ["Kehittyneet", "#/kehittyneet", "testeissä eniten parantaneet"],
     ...(psu ? [["Junioreiden testit", "#/testit/juniorit", "tulokset ja vertailu"]] : []),
   ];
+  const uusiaR = uudet();
   s.innerHTML = `
+    ${uusiaR.length ? `<section class="paneeli vh-uudet-raportit"><div class="osio-paa"><h2>Uudet raportit</h2><a href="#/huone/raportit">Kaikki raportit</a></div>
+      <ul class="vh-lista">${uusiaR.slice(0, 5).map(raporttiRivi).join("")}</ul></section>` : ""}
     <div class="vh-ruudukko">
       <section class="paneeli">
         <div class="osio-paa"><h2>Minun tehtäväni</h2><a href="#/huone/tehtavat">Kaikki tehtävät</a></div>
@@ -101,6 +108,51 @@ function yleiskuva(s) {
     <nav class="pikalinkit vh-tyokalut" aria-label="Valmennuksen työkalut">${tyokalut.map(([t, h, a]) => `<a href="${h}"><span class="pl-nimi">${esc(t)}</span><span class="pl-ala">${esc(a)}</span></a>`).join("")}</nav>`;
   kytkeUusi(s);
   kytkeTehtavat(s, () => yleiskuva(s));
+}
+
+// ---------- Raportit (3.12.2026) ----------
+const viikkoNro = (pvm) => {   // ISO-viikko maanantain päivämäärästä
+  const d = new Date(pvm + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7));
+  const v1 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((d - v1) / 864e5 - 3 + ((v1.getUTCDay() + 6) % 7)) / 7);
+};
+function raporttiRivi(r) {
+  const uusi = !D.luetut.includes(r.id);
+  return `<li><a class="vh-muistio${uusi ? " vh-raportti-uusi" : ""}" href="#/huone/raportit/${r.id}">
+    <span class="vh-meta">${alueMerkki(r.alue)} <b>${esc(tyyppiNimi(r.tyyppi))}</b> · vko ${viikkoNro(r.viikko)} · ${aikaSitten(r.luotu)}${uusi ? ` <span class="vh-uusi-merkki">uusi</span>` : ""}</span>
+    <strong>${esc(r.otsikko)}</strong>
+  </a></li>`;
+}
+function raporttiLista(s) {
+  const kaikki = D.raportit.filter(alueella);
+  const tyypit = [...new Set(kaikki.map((r) => r.tyyppi))];
+  let suodatin = "kaikki";
+  const piirra = () => {
+    const l = suodatin === "kaikki" ? kaikki : kaikki.filter((r) => r.tyyppi === suodatin);
+    s.innerHTML = `
+      <p class="pieni">Viikkoraportit tulevat tänne automaattisesti. Uudesta raportista näkyy merkki valikossa, kunnes avaat sen.</p>
+      ${tyypit.length > 1 ? `<div class="pieni-chipit" role="group" aria-label="Raporttityyppi">${["kaikki", ...tyypit].map((t) => `<button type="button" class="chip" data-rt="${t}" aria-pressed="${suodatin === t}">${t === "kaikki" ? "Kaikki" : esc(tyyppiNimi(t))}</button>`).join("")}</div>` : ""}
+      <ul class="vh-lista">${l.map(raporttiRivi).join("") || `<li class="tyhja pieni">Ei vielä raportteja. Ensimmäiset tulevat viikkokoosteen ja IN/OUT-raportin seuraavista ajoista.</li>`}</ul>`;
+    $$("[data-rt]", s).forEach((b) => (b.onclick = () => { suodatin = b.dataset.rt; piirra(); }));
+  };
+  piirra();
+}
+async function naytaRaportti(main, id) {
+  const r = await haeRaportti(id);
+  if (!r) { main.innerHTML = `<p class="vh-murupolku"><a href="#/huone/raportit">← Raportit</a></p><h1>Raporttia ei löydy</h1>`; return; }
+  main.innerHTML = `
+    <p class="vh-murupolku"><a href="#/huone/raportit">← Raportit</a></p>
+    <h1>${esc(r.otsikko)}</h1>
+    <p class="ingressi">${alueMerkki(r.alue)} ${esc(tyyppiNimi(r.tyyppi))} · viikko ${viikkoNro(r.viikko)} · tallennettu ${pvmFi(r.luotu.slice(0, 10))}${r.muokattu ? ` · muokattu ${aikaSitten(r.muokattu)}${r.muokkaaja ? ` (${esc(etunimi(r.muokkaaja))})` : ""}` : ""}</p>
+    ${r.html ? `<iframe class="vh-raportti-kehys" title="${esc(r.otsikko)}" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>` : `<div class="paneeli"><p class="pieni">Raportilla ei ole sisältöä.</p></div>`}`;
+  const f = $(".vh-raportti-kehys", main);
+  if (f) {
+    // raportin html on palvelimen tuottamaa (sähköpostipohja); näytetään eristetyssä kehyksessä ilman skriptejä
+    f.srcdoc = `<!doctype html><meta charset="utf-8"><base target="_blank"><style>body{margin:0}</style>${r.html}`;
+    const korkeus = () => { try { f.style.height = f.contentDocument.documentElement.scrollHeight + 4 + "px"; } catch { /* ohitetaan */ } };
+    f.onload = () => { korkeus(); setTimeout(korkeus, 300); };
+  }
+  if (!D.luetut.includes(r.id)) { await merkitseLuetuksi(r.id); D.luetut.push(r.id); paivitaMerkki(); }
 }
 
 // ---------- Muistiinpanot ja palaverit ----------

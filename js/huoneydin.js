@@ -65,3 +65,9 @@ export function etsiJasen(nimi, jasenet) {
   return jasenet.find((j) => (j.nimi || "").toLocaleLowerCase("fi") === n)
     || jasenet.find((j) => (j.nimi || "").toLocaleLowerCase("fi").split(" ")[0] === n) || null;
 }
+
+// 3.12.2026: raportit, joita käyttäjä ei ole avannut (yli 60 pv vanhoja ei lasketa)
+export function lukemattomat(raportit, luetut, nyt = Date.now()) {
+  const raja = nyt - 60 * 864e5, l = new Set(luetut);
+  return raportit.filter((r) => !l.has(r.id) && new Date(r.luotu).getTime() >= raja);
+}

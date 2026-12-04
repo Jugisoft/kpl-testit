@@ -149,7 +149,10 @@ export async function nayta(main, nako) {
     const maxO = Math.max(1, ...oma.laatikot.map((b) => b.osuus));
     const lyojat = [...new Set(rivit.map((r) => r.lyoja))].map((id) => [id, nimi(id)]).sort((a, b) => a[1].localeCompare(b[1], "fi"));
     const vastustajat = [...new Set(rivit.map((r) => r.vastustaja))].sort();
-    const kohde = S.lyoja != null ? nimi(S.lyoja) : S.nako === "oma" ? "KPL" : S.vastustaja ? `${S.vastustaja} KPL:ää vastaan` : "Vastustajat KPL:ää vastaan";
+    // 4.12.2026 (Juuso): vastustajavalinta myös KPL:n omiin lyönteihin – miten KPL on pelannut tiettyä vastustajaa vastaan
+    const otteluita = (v) => new Set(rivit.filter((r) => r.vastustaja === v && suodata([r], { vaihe: S.vaihe }).length).map((r) => r.ottelu)).size;
+    const kohde = (S.lyoja != null ? nimi(S.lyoja) : S.nako === "oma" ? "KPL" : S.vastustaja || "Vastustajat")
+      + (S.nako === "oma" ? (S.vastustaja ? ` vs ${S.vastustaja}` : "") : " KPL:ää vastaan");
 
     const variF = (b) => (S.vari === "osuus" ? b.osuus / maxO : b.vaihto == null ? 0 : Math.max(0, Math.min(1, (b.vaihto - 5) / 35)));
     const solu = (b, i) => {
@@ -179,6 +182,7 @@ export async function nayta(main, nako) {
           <li><b>Lue yhdessä:</b> paljon lyöntejä ja hyvä vaihto-% = toimiva ase. Paljon lyöntejä ja heikko vaihto-% = vastustaja on varautunut tai lyönti ei osu. Vähän lyöntejä ja hyvä vaihto-% = käyttämätön mahdollisuus (tarkista otanta).</li>
           <li><b>Vastustajat KPL:ää vastaan</b> = sama vastustajien lyönneistä. Värit käännetty: vihreä = vastustaja onnistui sarjaa heikommin eli KPL:n ulkopeli toimi siinä laatikossa.</li>
           <li><b>Rajaa tilanteella:</b> 0-tilanteen (kentälle pääsy), 1- ja 2-tilanteen sekä takatilanteen lyönnit ovat eri pelejä. Tilanne-, palo- ja lyöntivalinnat koskevat myös sarjavertailua.</li>
+          <li><b>Tietty vastustaja:</b> valitse Vastustaja, niin näet miten KPL on lyönyt sitä vastaan (otteluiden määrä suluissa). Valinta säilyy, kun vaihdat Vastustajat KPL:ää vastaan -näkymään, eli näet saman parin toisinpäin. Sarjavertailu on silloinkin koko sarjan keskiarvo.</li>
           <li><b>Pieni otanta:</b> * = alle ${PIENI_N} lyöntiä. Yksittäisen pelaajan prosentit heiluvat paljon, katso myös lyöntimäärä.</li>
           <li><b>Laittomat:</b> laittoman lyönnin kohta on usein rajan takana ja vääristää reunalaatikoita. Valitse Laittomat pois, kun tutkit sijoittelua.</li>
         </ol></details>
@@ -193,7 +197,7 @@ export async function nayta(main, nako) {
         ${chipit("Lyönti", "lyonti", [[null, "Kaikki"], [1, "1."], [2, "2."], [3, "3."]])}
         <div class="sp-ryhma"><label class="sp-ryhma-n" for="sp-lyoja">${S.nako === "oma" ? "Pelaaja" : "Lyöjä"}</label>
           <select id="sp-lyoja"><option value="">${S.nako === "oma" ? "Koko joukkue" : "Kaikki lyöjät"}</option>${lyojat.map(([id, n]) => `<option value="${id}"${S.lyoja === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
-          ${S.nako === "vastaan" ? `<label class="sp-ryhma-n" for="sp-vast">Vastustaja</label><select id="sp-vast"><option value="">Kaikki</option>${vastustajat.map((v) => `<option${S.vastustaja === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>` : ""}</div>
+          <label class="sp-ryhma-n" for="sp-vast">Vastustaja</label><select id="sp-vast"><option value="">Kaikki</option>${vastustajat.map((v) => `<option value="${esc(v)}"${S.vastustaja === v ? " selected" : ""}>${esc(v)} (${otteluita(v)} ott.)</option>`).join("")}</select></div>
       </section>
 
       <div class="hu-kpi sp-kpi">

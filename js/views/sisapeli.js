@@ -50,7 +50,8 @@ function kenttaKuva(oma, sr, vari, kaanna, nayta = "osuus") {   // nayta: iso lu
       return `<g class="sp-k-laatikko ulko">${otsake}${rect}
         <text x="${kx(ux)}" y="${ky(16.6)}" class="sp-k-iso ${V ? vLuokka : ""}" style="font-size:1.7px">${V ? vPct + (pieni ? "*" : "") : fi(b.osuus) + " %"}</text>
         ${V ? `<text x="${kx(ux)}" y="${ky(14.6)}" class="sp-k-pieni" style="font-size:1.05px">osuus ${fi(b.osuus)} %</text>`
-          : `<text x="${kx(ux)}" y="${ky(14.6)}" class="sp-k-v ${vLuokka}" style="font-size:1.05px">V ${vPct}${pieni ? "*" : ""}</text>`}</g>`;
+          : `<text x="${kx(ux)}" y="${ky(14.6)}" class="sp-k-v ${vLuokka}" style="font-size:1.05px">V ${vPct}${pieni ? "*" : ""}</text>`}
+        <text x="${kx(ux)}" y="${ky(13)}" class="sp-k-n" style="font-size:.95px">${b.n} kpl</text></g>`;
     }
     const cx = (x0 + x1) / 2;
     const cyy = r === 2 ? KORKEUS - 10.2 : KORKEUS - (syv(y0) + syv(y1)) / 2;
@@ -63,7 +64,7 @@ function kenttaKuva(oma, sr, vari, kaanna, nayta = "osuus") {   // nayta: iso lu
          `<text x="${kx(cx)}" y="${(cyy + 3).toFixed(2)}" class="sp-k-v ${vLuokka}">V ${vPct}${pieni ? "*" : ero(b.vaihto, s.vaihto, kaanna)}</text>`];
     return `<g class="sp-k-laatikko">${otsake}${rect}
       ${rivit.join("")}
-      ${r !== 2 ? `<text x="${kx(cx)}" y="${(cyy + 4.9).toFixed(2)}" class="sp-k-n">${b.n} lyöntiä</text>` : ""}</g>`;
+      <text x="${kx(cx)}" y="${(cyy + (r === 2 ? 4.6 : 4.9)).toFixed(2)}" class="sp-k-n"${r === 2 ? ' style="font-size:1.1px"' : ""}>${b.n} lyöntiä</text></g>`;
   }).join("");
   const P = Object.fromEntries(PESAT.map(([x, y, t]) => [t, [x, y]]));
   const polku = (a, b) => `<line x1="${kx(a[0])}" y1="${ky(a[1])}" x2="${kx(b[0])}" y2="${ky(b[1])}" class="sp-k-polku"/>`;
@@ -229,7 +230,7 @@ export async function nayta(main, nako) {
         ${S.kuva === "kentta" ? `<div class="sp-kentta-kuva">${kenttaKuva(oma, sr, variF, kaanna, S.vari)}
           <ul class="sp-k-selite pieni">${S.vari === "vaihto"
             ? `<li><b>Näytä: Vaihto-%</b>. Iso luku = vaihto-% eli kuinka moni laatikon lyönneistä toi vaihdon. Väri: mitä tummempi, sitä ${kaanna ? "useammin vastustaja sai vaihdon" : "parempi vaihto-%"}.</li><li><b>sarja</b> = koko sarjan vaihto-% samassa laatikossa, suluissa ero prosenttiyksikköinä${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin eli KPL:n ulkopeli toimi)" : " (vihreä = sarjaa parempi, punainen = heikompi)"}</li><li><b>osuus</b> = kuinka suuri osa lyönneistä meni laatikkoon, suluissa ero sarjaan</li>`
-            : `<li><b>Näytä: Lyöntien osuus</b>. Iso luku = kuinka suuri osa lyönneistä meni laatikkoon. Väri: mitä tummempi, sitä enemmän lyöntejä.</li><li><b>sarja</b> = koko sarjan osuus samassa laatikossa, suluissa ero prosenttiyksikköinä (osuus ei ole hyvä tai huono, vaan kertoo pelitavasta)</li><li><b>V</b> = vaihto-% laatikon lyönneistä, suluissa ero sarjaan${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin)" : " (vihreä = sarjaa parempi)"}</li>`}<li>Vaihda Näytä-valinnasta, kumpi luku on isona ja mihin väri perustuu.</li><li>Kentän rajat ja pesät miesten kentän mitoin; takakenttä on tiivistetty, jotta kenttä mahtuu ruudulle. Lyhyiden reunalaatikoiden (etukentän kapea kolmio 20 m:n rajan alla) kohdalla näkyy vain osuus ja vaihto-%. Vie hiiri laatikon päälle tai avaa Ruudukko, niin näet kaikki luvut.</li></ul></div>` : `
+            : `<li><b>Näytä: Lyöntien osuus</b>. Iso luku = kuinka suuri osa lyönneistä meni laatikkoon. Väri: mitä tummempi, sitä enemmän lyöntejä.</li><li><b>sarja</b> = koko sarjan osuus samassa laatikossa, suluissa ero prosenttiyksikköinä (osuus ei ole hyvä tai huono, vaan kertoo pelitavasta)</li><li><b>V</b> = vaihto-% laatikon lyönneistä, suluissa ero sarjaan${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin)" : " (vihreä = sarjaa parempi)"}</li>`}<li>Vaihda Näytä-valinnasta, kumpi luku on isona ja mihin väri perustuu.</li><li>Kentän rajat ja pesät miesten kentän mitoin; takakenttä on tiivistetty, jotta kenttä mahtuu ruudulle. Lyhyiden reunalaatikoiden (etukentän kapea kolmio 20 m:n rajan alla) kohdalla näkyy osuus, vaihto-% ja lyöntimäärä (kpl). Vie hiiri laatikon päälle tai avaa Ruudukko, niin näet kaikki luvut.</li></ul></div>` : `
         <div class="sp-kentta" role="table" aria-label="Lyönnit laatikoittain">
           <span></span>${SARAKKEET.map((s) => `<span class="sp-sar">${s}</span>`).join("")}
           ${[0, 1, 2].map((r) => `<span class="sp-riv"><b>${RIVIT[r]}</b><small>${RIVI_ALA[r]}</small></span>${[0, 1, 2].map((c) => solu(oma.laatikot[r * 3 + c], r * 3 + c)).join("")}`).join("")}

@@ -1,4 +1,5 @@
-// Sisäpelin lyönnit (4.12.2026, Jugi + Anssi): Valmentajien huone → MSU:n pelitapa lyöntien kohdistumisena.
+// Sisäpelin lyönnit (4.12.2026, Jugi + Anssi): Oma peli → Sisäpelin lyönnit, MSU:n pelitapa lyöntien kohdistumisena.
+// Näkyy valmennukselle ja pelaajille (Jugi 4.12.2026); juniori- ja PSU-tunnuksilta rajattu app.js:n sallituilla poluilla.
 // Kenttä 3 × 3 laatikkoon: mihin KPL:n lyönnit kohdistuivat, tuliko vaihto ja miten jakauma eroaa sarjasta;
 // pelaajittain laatikot. Toinen näkymä: vastustajien lyönnit KPL:ää vastaan (miten vaihdot on tehty KPL:ää vastaan).
 // Data: Keskuksen oma kopio data/sisapeli/lyonnit_<kausi>/joukkueet/KPL.json ja sarja.json (4.12.2026, Jugi: YDIN ei
@@ -6,7 +7,6 @@
 // pesistulokset.fi:n ottelutapahtumista ja kopioidaan tänne. Laskenta js/sisapeliydin.js.
 // Talvisuper omana sarjanaan, kun sen ottelut alkavat (KPL 9.1.2027).
 // Myöhemmin: E-pesiksen merkatut / merkkaamattomat lyönnit samaan näkymään, kun data saadaan.
-import { tila } from "../db.js";
 import { $, $$, esc } from "../util.js";
 import { purku, suodata, ruudukko, sarjanRuudukko, ryhmittain } from "../sisapeliydin.js";
 
@@ -83,7 +83,6 @@ const chipit = (nimi, avain, valinnat) => `<div class="sp-ryhma" role="group" ar
   `<button type="button" class="chip" data-s="${avain}" data-v="${v ?? ""}" aria-pressed="${String(S[avain] ?? "") === String(v ?? "")}"${pois ? ` disabled title="${esc(pois)}"` : ""}>${t}</button>`).join("")}</div>`;
 
 export async function nayta(main, nako) {
-  if (!(tila.valmennus || tila.admin)) { location.replace("#/huone"); return; }
   S.nako = nako === "vastaan" ? "vastaan" : "oma";
   main.innerHTML = `<p class="lataa">Ladataan lyöntejä…</p>`;
   const saatavilla = [];
@@ -123,8 +122,8 @@ export async function nayta(main, nako) {
     const onJoukkueet = S.nako === "vastaan" && S.ryhma === "joukkueet";
 
     main.innerHTML = `
-      <header class="vh-paa"><div><p class="vh-murupolku"><a href="#/huone">← Valmentajien huone</a></p><h1>Sisäpelin lyönnit</h1>
-        <p class="ingressi">Mihin lyönnit kohdistuvat ja tuleeko vaihto. Kenttä on jaettu yhdeksään laatikkoon kotipesän takaa katsottuna. Vain valmennukselle.</p></div></header>
+      <header class="vh-paa"><div><p class="vh-murupolku"><a href="#/muistio/KPL/yleiskuva">← Oma peli</a></p><h1>Sisäpelin lyönnit</h1>
+        <p class="ingressi">Mihin lyönnit kohdistuvat ja tuleeko vaihto. Kenttä on jaettu yhdeksään laatikkoon kotipesän takaa katsottuna.</p></div></header>
       <details class="paneeli sp-ohje"${S.ohjeAuki ?? innerWidth > 700 ? " open" : ""}><summary>Näin luet tätä sivua</summary>
         <ol>
           <li><b>Laatikko</b> = kentän alue, johon lyönti meni: pitkä (yli 50 m), keskipitkä (20–50 m) tai lyhyt (alle 20 m) × 3-rajan puoli, keski (±7 m keskilinjasta) tai 2-rajan puoli. Kuva on kotipesältä katsottuna, kotipesä alhaalla.</li>

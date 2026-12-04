@@ -5,10 +5,13 @@ import { laatikko, purku, suodata, ruudukko, sarjanRuudukko, ryhmittain } from "
 // tulokset YDIN-järjestyksessä: kunnari, juoksu, laiton, koppi, palo, haava, eteni, ei_edennyt, muu
 const [K, J, LA, KO, PA, HA, ET] = [0, 1, 2, 3, 4, 5, 6];
 
-test("laatikot samalla jaolla kuin YDINissä ja Minun pelinissä", () => {
+test("laatikot: pitkät ja keskipitkät ±7 m, lyhyissä rajan tuntuma", () => {
   assert.equal(laatikko(-7.1, 51), 0); assert.equal(laatikko(0, 51), 1); assert.equal(laatikko(7.1, 51), 2);
   assert.equal(laatikko(-20, 50), 3); assert.equal(laatikko(-7, 20), 4); assert.equal(laatikko(30, 35), 5);
-  assert.equal(laatikko(-8, 19.9), 6); assert.equal(laatikko(7, 0), 7); assert.equal(laatikko(8, 5), 8);
+  // lyhyet: reuna = ulompi 40 % kentän puolikkaasta korjatulla syvyydellä (0,6 · (2 + 19·(y−4)/32))
+  assert.equal(laatikko(-8, 19.9), 6); assert.equal(laatikko(0, 10), 7); assert.equal(laatikko(8, 5), 8);
+  assert.equal(laatikko(4.7, 14), 7); assert.equal(laatikko(4.85, 14), 8); assert.equal(laatikko(-4.85, 14), 6);
+  assert.equal(laatikko(-1.3, 2), 6); assert.equal(laatikko(1.1, 2), 7);
 });
 
 const rivit = [

@@ -1,7 +1,7 @@
 // Sisäpelin lyönnit (4.12.2026, Jugi + Anssi): mihin lyönnit on kohdistettu (kenttä 3 × 3 laatikkoon), tuliko vaihto
 // ja mikä on pelaajan / joukkueen lyöntien jakauma laatikoittain – mittaa pelitapaa. Samalla laskennalla vastustajien
 // lyönnit KPL:ää vastaan. Data: YDIN lyonnit_<kausi>/joukkueet/<LYH>.json ja sarja.json (pesistulokset.fi:n
-// ottelutapahtumat). Laatikot ja rajat samat kuin YDIN ydin/lyonnit.py laatikko() ja Minun pelini (js/minunpeli.js):
+// ottelutapahtumat). Laatikot (4.12.2026 lyhyissä rajan tuntuma, ks. laatikko()); muuten samat kuin Minun pelini (js/minunpeli.js):
 // rivi 0 = pitkä (> 50 m), 1 = keskipitkä (20–50 m), 2 = lyhyt (< 20 m); sarake 0 = 3-rajan puoli (x < −7 m),
 // 1 = keski, 2 = 2-rajan puoli (x > 7 m), kotipesän takaa katsottuna. Testit: node --test tests/sisapeli.test.mjs
 export const TULOKSET = ["kunnari", "juoksu", "laiton", "koppi", "palo", "haava", "eteni", "ei_edennyt", "muu"];
@@ -9,9 +9,18 @@ const ONNISTUI = new Set([0, 1, 6]);   // vaihto = onnistunut kärkilyönti: kä
 const LAITON = 2, KOPPI = 3, PALO = 4, HAAVA = 5;
 export const KANSIO_T = { 0: "0", 1: "1", 2: "2", 4: "2", 3: "T", 5: "T", 6: "T", 7: "T" };
 
+// 4.12.2026 (Jugi): lyhyissä (alle 20 m) reunalaatikko = rajan tuntuma. Etukentän rajat lähtevät kotipesältä viistosti
+// (puolileveys 2 + 19·y/32 m, 42 m leveä 32 m:ssä); reunaksi lasketaan ulompi 40 % kentän puolikkaasta kyseisellä
+// syvyydellä (REUNA = 0,6). Vaihtonäpyt rajan tuntumaan eivät huku keskilaatikkoon. Pitkissä ja keskipitkissä ±7 m.
+// Y_KORJAUS: pesistulokset.fi:n kenttäkuvan syvyys on etukentässä noin 4 m liian suuri (2026: sallittujen lyhyiden
+// lyöntien 99 %:n sivuraja ja laittomien mediaani osuvat etukentän rajalle vasta, kun syvyydestä vähennetään 4 m),
+// joten rajan tuntuma lasketaan korjatulla syvyydellä. Sama laskenta: tyokalut/sisapeli_data.py (sarja.json).
+export const REUNA = 0.6, Y_KORJAUS = 4;
+export const puolileveys = (y) => Math.min(21, 2 + (19 * Math.max(y, 0)) / 32);
 export function laatikko(x, y) {
-  const s = x < -7 ? 0 : x > 7 ? 2 : 1;
   const r = y > 50 ? 0 : y >= 20 ? 1 : 2;
+  const raja = r === 2 ? REUNA * puolileveys(y - Y_KORJAUS) : 7;
+  const s = x < -raja ? 0 : x > raja ? 2 : 1;
   return r * 3 + s;
 }
 

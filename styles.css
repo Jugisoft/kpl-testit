@@ -3456,8 +3456,8 @@ button.linkki:hover { color: var(--red); }
 .sp-k-kotipesa { fill: none; stroke: #fff; stroke-width: .3; }
 .sp-k-laatikko.ulko text { opacity: .9; }
 .sp-k-pohja { fill: #1d2a1c; }
-.sp-k-laatikko rect { fill: rgba(245,168,0,var(--t)); }
-.sp-k-laatikko:hover rect { stroke: var(--ink); stroke-width: .25; }
+.sp-k-laatikko rect, .sp-k-laatikko polygon { fill: rgba(245,168,0,var(--t)); }
+.sp-k-laatikko:hover rect, .sp-k-laatikko:hover polygon { stroke: var(--ink); stroke-width: .25; }
 .sp-k-raja { stroke: rgba(255,255,255,.55); stroke-width: .18; }
 .sp-k-reuna { fill: none; stroke: #fff; stroke-width: .35; }
 .sp-k-koti { fill: #fff; }

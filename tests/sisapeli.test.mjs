@@ -8,10 +8,10 @@ const [K, J, LA, KO, PA, HA, ET] = [0, 1, 2, 3, 4, 5, 6];
 test("laatikot: pitkät ja keskipitkät ±7 m, lyhyissä rajan tuntuma", () => {
   assert.equal(laatikko(-7.1, 51), 0); assert.equal(laatikko(0, 51), 1); assert.equal(laatikko(7.1, 51), 2);
   assert.equal(laatikko(-20, 50), 3); assert.equal(laatikko(-7, 20), 4); assert.equal(laatikko(30, 35), 5);
-  // lyhyet: reuna = ulompi 40 % kentän puolikkaasta korjatulla syvyydellä (0,6 · (2 + 19·(y−4)/32))
+  // lyhyet: keskikiila (0,25 → 0,6) · (2 + 19·yk/32), yk = y − 4; kotipesän edessä keski vain ±0,5 m
   assert.equal(laatikko(-8, 19.9), 6); assert.equal(laatikko(0, 10), 7); assert.equal(laatikko(8, 5), 8);
-  assert.equal(laatikko(4.7, 14), 7); assert.equal(laatikko(4.85, 14), 8); assert.equal(laatikko(-4.85, 14), 6);
-  assert.equal(laatikko(-1.3, 2), 6); assert.equal(laatikko(1.1, 2), 7);
+  assert.equal(laatikko(0.4, 3), 7); assert.equal(laatikko(0.6, 3), 8); assert.equal(laatikko(-0.6, 4), 6);
+  assert.equal(laatikko(3.3, 14), 7); assert.equal(laatikko(3.5, 14), 8);
 });
 
 const rivit = [

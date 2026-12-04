@@ -8,15 +8,18 @@ Laatikot pidettävä samoina kuin js/sisapeliydin.js laatikko() (testi tests/sis
 kyseisellä syvyydellä (etukentän rajat kotipesältä viistosti: puolileveys 2 + 19·y/32 m): ulompi 40 % (REUNA 0,6),
 syvyys korjattu −4 m (pesistulokset.fi:n kuvan etukenttä, ks. js/sisapeliydin.js).
 """
-REUNA, Y_KORJAUS = 0.6, 4
+REUNA, REUNA_ALA, Y_KORJAUS = 0.6, 0.25, 4   # keskikiila kapenee alas (0,25 kotipesällä → 0,6 20 m:ssä)
 import json, os, sys, argparse
 
 def puolileveys(y):
     return min(21.0, 2 + 19 * max(y, 0) / 32)
 
+def keski_raja(y):
+    return (REUNA_ALA + (REUNA - REUNA_ALA) * min(max(y, 0), 20) / 20) * puolileveys(y)
+
 def laatikko(x, y):
     r = 0 if y > 50 else 1 if y >= 20 else 2
-    raja = REUNA * puolileveys(y - Y_KORJAUS) if r == 2 else 7
+    raja = keski_raja(y - Y_KORJAUS) if r == 2 else 7
     s = 0 if x < -raja else 2 if x > raja else 1
     return r * 3 + s
 

@@ -15,11 +15,14 @@ export const KANSIO_T = { 0: "0", 1: "1", 2: "2", 4: "2", 3: "T", 5: "T", 6: "T"
 // Y_KORJAUS: pesistulokset.fi:n kenttäkuvan syvyys on etukentässä noin 4 m liian suuri (2026: sallittujen lyhyiden
 // lyöntien 99 %:n sivuraja ja laittomien mediaani osuvat etukentän rajalle vasta, kun syvyydestä vähennetään 4 m),
 // joten rajan tuntuma lasketaan korjatulla syvyydellä. Sama laskenta: tyokalut/sisapeli_data.py (sarja.json).
-export const REUNA = 0.6, Y_KORJAUS = 4;
+// 4.12.2026 (Jugi): keskikiila kapenee alas – ihan pienet vaihtonäpyt (alle metrin) lyödään rajan tuntumaan.
+// Keskikiilan puolileveys = osuus · puolileveys, osuus 0,25 kotipesällä → 0,6 (REUNA) 20 m:ssä (todellisina metreinä).
+export const REUNA = 0.6, REUNA_ALA = 0.25, Y_KORJAUS = 4;
 export const puolileveys = (y) => Math.min(21, 2 + (19 * Math.max(y, 0)) / 32);
+export const keskiRaja = (y) => (REUNA_ALA + ((REUNA - REUNA_ALA) * Math.min(Math.max(y, 0), 20)) / 20) * puolileveys(y);
 export function laatikko(x, y) {
   const r = y > 50 ? 0 : y >= 20 ? 1 : 2;
-  const raja = r === 2 ? REUNA * puolileveys(y - Y_KORJAUS) : 7;
+  const raja = r === 2 ? keskiRaja(y - Y_KORJAUS) : 7;
   const s = x < -raja ? 0 : x > raja ? 2 : 1;
   return r * 3 + s;
 }

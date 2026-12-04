@@ -8,7 +8,7 @@
 // Talvisuper omana sarjanaan, kun sen ottelut alkavat (KPL 9.1.2027).
 // Myöhemmin: E-pesiksen merkatut / merkkaamattomat lyönnit samaan näkymään, kun data saadaan.
 import { $, $$, esc } from "../util.js";
-import { purku, suodata, ruudukko, sarjanRuudukko, ryhmittain, puolileveys, REUNA } from "../sisapeliydin.js";
+import { purku, suodata, ruudukko, sarjanRuudukko, ryhmittain, puolileveys, keskiRaja } from "../sisapeliydin.js";
 
 const LAHDE = "./data/sisapeli";
 const JOUKKUE = "KPL";
@@ -42,8 +42,9 @@ function kenttaKuva(oma, sr, vari, kaanna, nayta = "osuus") {   // nayta: iso lu
     const ulko = r === 2 && c !== 1;
     const tyyli = `style="--t:${(0.08 + 0.62 * vari(b)).toFixed(2)}" clip-path="url(#sp-k-clip)"`;
     // lyhyet: kiilat kotipesältä – keski = sisempi puolikas kentän leveydestä, reunat rajan tuntumassa
-    const k0 = REUNA * puolileveys(0), k20 = REUNA * puolileveys(20);
-    const kiila = c === 1 ? [[-k0, 0], [k0, 0], [k20, 20], [-k20, 20]] : c === 0 ? [[-21, 0], [-k0, 0], [-k20, 20], [-21, 20]] : [[21, 0], [k0, 0], [k20, 20], [21, 20]];
+    const reuna = [0, 4, 8, 12, 16, 20].map((y) => [keskiRaja(y), y]);   // keskikiilan reuna (kapenee alas)
+    const kiila = c === 1 ? [...reuna.map(([x, y]) => [-x, y]), ...reuna.reverse().map(([x, y]) => [x, y])]
+      : c === 0 ? [[-21, 0], ...reuna.map(([x, y]) => [-x, y]), [-21, 20]] : [[21, 0], ...reuna.map(([x, y]) => [x, y]), [21, 20]];
     const rect = r === 2
       ? `<polygon points="${kiila.map(([x, y]) => `${kx(x)},${ky(y)}`).join(" ")}" ${tyyli}/>`
       : `<rect x="${kx(x0)}" y="${ky(y1)}" width="${x1 - x0}" height="${(syv(y1) - syv(y0)).toFixed(2)}" ${tyyli}/>`;
@@ -61,7 +62,7 @@ function kenttaKuva(oma, sr, vari, kaanna, nayta = "osuus") {   // nayta: iso lu
         <text x="${kx(ux(12.8))}" y="${ky(12.8)}" class="sp-k-n" style="font-size:.95px">${b.n} kpl</text></g>`;
     }
     const cx = (x0 + x1) / 2;
-    const cyy = r === 2 ? KORKEUS - 10.2 : KORKEUS - (syv(y0) + syv(y1)) / 2;
+    const cyy = r === 2 ? KORKEUS - 11.4 : KORKEUS - (syv(y0) + syv(y1)) / 2;
     const rivit = V
       ? [`<text x="${kx(cx)}" y="${(cyy - 1.5).toFixed(2)}" class="sp-k-iso ${vLuokka}" style="font-size:3px">${vPct}${pieni ? "*" : ""}</text>`,
          `<text x="${kx(cx)}" y="${(cyy + 0.9).toFixed(2)}" class="sp-k-pieni">sarja ${b.vaihto == null ? "–" : fi(s.vaihto)}${pieni ? "" : ero(b.vaihto, s.vaihto, kaanna)}</text>`,
@@ -80,7 +81,7 @@ function kenttaKuva(oma, sr, vari, kaanna, nayta = "osuus") {   // nayta: iso lu
     <defs><clipPath id="sp-k-clip"><polygon points="${pol}"/></clipPath></defs>
     <polygon points="${pol}" class="sp-k-pohja"/>
     ${laat}
-    ${[-1, 1].map((m) => `<line x1="${kx(7 * m)}" y1="${ky(96)}" x2="${kx(7 * m)}" y2="${ky(20)}" class="sp-k-raja" clip-path="url(#sp-k-clip)"/><line x1="${kx(m * REUNA * puolileveys(20))}" y1="${ky(20)}" x2="${kx(m * REUNA * puolileveys(0))}" y2="${ky(0)}" class="sp-k-raja" clip-path="url(#sp-k-clip)"/>`).join("")}
+    ${[-1, 1].map((m) => `<line x1="${kx(7 * m)}" y1="${ky(96)}" x2="${kx(7 * m)}" y2="${ky(20)}" class="sp-k-raja" clip-path="url(#sp-k-clip)"/><polyline points="${[0, 4, 8, 12, 16, 20].map((y) => `${kx(m * keskiRaja(y))},${ky(y)}`).join(" ")}" class="sp-k-raja" fill="none" clip-path="url(#sp-k-clip)"/>`).join("")}
     ${[50, 20].map((y) => `<line x1="${kx(-21)}" y1="${ky(y)}" x2="${kx(21)}" y2="${ky(y)}" class="sp-k-raja" clip-path="url(#sp-k-clip)"/><text x="${kx(-24.6)}" y="${(+ky(y) + 0.6).toFixed(2)}" class="sp-k-m">${y} m</text>`).join("")}
     ${polku(P[1], P[2])}${polku(P[2], P[3])}
     <polygon points="${pol}" class="sp-k-reuna"/>
@@ -103,13 +104,13 @@ const ANALYYSI = {
       ["Pitkät rajoille jäävät vähälle", "Pitkiä 3-rajalle (14 %) ja 2-rajalle (16 %) KPL löi sarjan toiseksi vähiten (11./12). Takatilanteessa pitkä 2-raja oli sarjan vähiten käytetty (15 %, vastustajilla KPL:ää vastaan 25 %). Pitkä 2-raja toi kuitenkin vaihdon 24 %:ssa (4./12)."],
       ["Keskipitkä keski on selkein kehityskohde", "Keskipitkiä keskelle lyötiin sarjan toiseksi eniten (13 %), mutta vaihto oli vain 17 % (10./12). 0-tilanteessa kentälle pääsy sieltä onnistui 12 %:ssa, sarjan heikoin."],
       ["2-rajan puoli on vähän käytetty mahdollisuus", "Keskipitkiä 2-rajalle lyötiin vähän (11 %, 10./12), mutta vaihto oli 26 % (3./12). 0-tilanteessa sinne lyötiin sarjan vähiten (14 %), vaikka kentälle pääsy onnistui 31 %:ssa."],
-      ["0-tilanne: pitkät keskelle ja 2-rajalle", "0-tilanteessa kentälle pääsy onnistui 29 %:ssa (4./12). KPL hakee 0-tilanteessa sarjan eniten pitkiä keskelle (24 %) ja 2-rajalle (20 %). Lyhyt keskelle (näpy) käytettiin vähän (8 %, 11./12), vaikka kentälle pääsy sillä onnistui 38 %:ssa, sarjan paras (1./12)."],
-      ["Rajan tuntuman näpyt: 2-raja toimii, 3-raja ei", "Lyhyistä rajan tuntumaan lyödyistä 2-rajan puoli toi vaihdon 26 %:ssa (2./12), 1-tilanteessa 52 %:ssa. 3-rajan tuntumasta vaihto tuli vain 12 %:ssa (11./12), 1-tilanteessa 9 %:ssa. Lyöntejä on vähän (kumpaakin noin 3 % lyönneistä), joten katso myös määrät."],
+      ["0-tilanne: pitkät keskelle ja 2-rajalle", "0-tilanteessa kentälle pääsy onnistui 29 %:ssa (4./12). KPL hakee 0-tilanteessa sarjan eniten pitkiä keskelle (24 %) ja 2-rajalle (20 %). Lyhyt keskelle (näpy) käytettiin vähän (5 %, 11./12), vaikka kentälle pääsy sillä onnistui 36 %:ssa, sarjan paras (1./12)."],
+      ["Rajan tuntuman näpyt: 2-raja toimii, 3-raja ei", "Lyhyistä rajan tuntumaan lyödyistä 2-rajan puoli toi vaihdon 35 %:ssa (2./12). 1-tilanteessa KPL lyö sinne sarjan eniten (6 %, 1./12) ja vaihto tulee 64 %:ssa, sarjan paras. 3-rajan tuntumasta vaihto tuli vain 21 %:ssa (9./12), 1-tilanteessa 23 %:ssa (10./12)."],
       ["Kokonaisuus", "Vaihto 22 % kaikista lyönneistä on sarjan keskitasoa (8./12). Laittomia 19 % (sarja 21 %)."],
     ],
     vastaan: [
       ["Ulkopeli on sarjan kärkeä", "Vastustajat saivat KPL:ää vastaan vaihdon 20 %:ssa lyönneistä, sarjan toiseksi vähiten (2./12). 2-tilanteessa ja takatilanteessa samoin sarjan toiseksi parhaat."],
-      ["Lyhyet keskelle torjutaan parhaiten", "Vastustajien lyhyet keskelle toivat vaihdon vain 24 %:ssa, sarjan paras torjunta (1./12). Myös rajan tuntuman näpyt pysäytettiin hyvin (3-raja 12 %, 1./12; 2-raja 10 %, 2./12) samoin kuin pitkät keskelle ja 3-rajalle (vaihto 18 %, 3./12)."],
+      ["Lyhyet torjutaan sarjan parhaiten", "Vastustajien lyhyet toivat KPL:ää vastaan vaihdon harvemmin kuin yhtäkään muuta joukkuetta vastaan: keskelle 20 %, 3-rajan tuntumaan 18 % ja 2-rajan tuntumaan 19 % (kaikki 1./12). Myös pitkät keskelle ja 3-rajalle pysäytettiin hyvin (vaihto 18 %, 3./12)."],
       ["Heikoin kohta: keskipitkä 2-raja", "Vastustajat lyövät KPL:ää vastaan keskipitkiä 2-rajalle enemmän (13 %) kuin KPL itse, ja vaihto tuli 26 %:ssa (10./12). 1-tilanteessa se oli sarjan heikoimmin torjuttu laatikko (12./12)."],
       ["Takatilanteessa vastustajat hakevat pitkää 2-rajaa", "Takatilanteessa vastustajat löivät KPL:ää vastaan 25 % lyönneistään pitkälle 2-rajalle. Vaihto sieltä pysyi 12 %:ssa, eli ulkopeli kesti, mutta painotus kannattaa tunnistaa."],
     ],
@@ -185,7 +186,7 @@ export async function nayta(main, nako) {
         <p class="ingressi">Mihin lyönnit kohdistuvat ja tuleeko vaihto. Kenttä on jaettu yhdeksään laatikkoon kotipesän takaa katsottuna.</p></div></header>
       <details class="paneeli sp-ohje"${S.ohjeAuki ?? innerWidth > 700 ? " open" : ""}><summary>Näin luet tätä sivua</summary>
         <ol>
-          <li><b>Laatikko</b> = kentän alue, johon lyönti meni: pitkä (yli 50 m), keskipitkä (20–50 m) tai lyhyt (alle 20 m) × 3-rajan puoli, keski (±7 m keskilinjasta) tai 2-rajan puoli. Lyhyissä reunalaatikko on rajan tuntuma: ulompi 40 % kentän puolikkaasta, eli vaihtonäpyt rajaan erottuvat keskinäpyistä. Kuva on kotipesältä katsottuna, kotipesä alhaalla.</li>
+          <li><b>Laatikko</b> = kentän alue, johon lyönti meni: pitkä (yli 50 m), keskipitkä (20–50 m) tai lyhyt (alle 20 m) × 3-rajan puoli, keski (±7 m keskilinjasta) tai 2-rajan puoli. Lyhyissä reunalaatikko on rajan tuntuma: kaista rajan vieressä, joka levenee kotipesää kohti (keskikiila on kotipesän edessä vain noin metrin levyinen), eli vaihtonäpyt rajaan erottuvat keskinäpyistä. Kuva on kotipesältä katsottuna, kotipesä alhaalla.</li>
           <li><b>Osuus</b> kertoo pelitavasta: kuinka suuri osa lyönneistä meni laatikkoon. Vertaa sarjaan: +5 = KPL lyö sinne 5 prosenttiyksikköä enemmän kuin sarjan joukkueet keskimäärin samoissa tilanteissa. Osuus ei ole hyvä tai huono, siksi se ei ole värikoodattu.</li>
           <li><b>Vaihto-%</b> kertoo tehosta: kuinka moni laatikon lyönneistä toi vaihdon eli onnistuneen kärkilyönnin (kärkietenijä eteni, 0-tilanteessa lyöjä pääsi kentälle, juoksu tai kunnari). Vihreä = sarjaa parempi, punainen = heikompi.</li>
           <li><b>Lue yhdessä:</b> paljon lyöntejä ja hyvä vaihto-% = toimiva ase. Paljon lyöntejä ja heikko vaihto-% = vastustaja on varautunut tai lyönti ei osu. Vähän lyöntejä ja hyvä vaihto-% = käyttämätön mahdollisuus (tarkista otanta).</li>
@@ -238,7 +239,7 @@ export async function nayta(main, nako) {
         ${S.kuva === "kentta" ? `<div class="sp-kentta-kuva">${kenttaKuva(oma, sr, variF, kaanna, S.vari)}
           <ul class="sp-k-selite pieni">${S.vari === "vaihto"
             ? `<li><b>Näytä: Vaihto-%</b>. Iso luku = vaihto-% eli kuinka moni laatikon lyönneistä toi vaihdon. Väri: mitä tummempi, sitä ${kaanna ? "useammin vastustaja sai vaihdon" : "parempi vaihto-%"}.</li><li><b>sarja</b> = koko sarjan vaihto-% samassa laatikossa, suluissa ero prosenttiyksikköinä${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin eli KPL:n ulkopeli toimi)" : " (vihreä = sarjaa parempi, punainen = heikompi)"}</li><li><b>osuus</b> = kuinka suuri osa lyönneistä meni laatikkoon, suluissa ero sarjaan</li>`
-            : `<li><b>Näytä: Lyöntien osuus</b>. Iso luku = kuinka suuri osa lyönneistä meni laatikkoon. Väri: mitä tummempi, sitä enemmän lyöntejä.</li><li><b>sarja</b> = koko sarjan osuus samassa laatikossa, suluissa ero prosenttiyksikköinä (osuus ei ole hyvä tai huono, vaan kertoo pelitavasta)</li><li><b>V</b> = vaihto-% laatikon lyönneistä, suluissa ero sarjaan${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin)" : " (vihreä = sarjaa parempi)"}</li>`}<li>Vaihda Näytä-valinnasta, kumpi luku on isona ja mihin väri perustuu.</li><li>Kentän rajat ja pesät miesten kentän mitoin. takakenttä on tiivistetty, jotta kenttä mahtuu ruudulle. Lyhyissä kiilat kotipesältä: reunat ovat rajan tuntuma (ulompi 40 % kentän puolikkaasta), niissä näkyy osuus, vaihto-% ja lyöntimäärä (kpl). Vie hiiri laatikon päälle tai avaa Ruudukko, niin näet kaikki luvut.</li></ul></div>` : `
+            : `<li><b>Näytä: Lyöntien osuus</b>. Iso luku = kuinka suuri osa lyönneistä meni laatikkoon. Väri: mitä tummempi, sitä enemmän lyöntejä.</li><li><b>sarja</b> = koko sarjan osuus samassa laatikossa, suluissa ero prosenttiyksikköinä (osuus ei ole hyvä tai huono, vaan kertoo pelitavasta)</li><li><b>V</b> = vaihto-% laatikon lyönneistä, suluissa ero sarjaan${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin)" : " (vihreä = sarjaa parempi)"}</li>`}<li>Vaihda Näytä-valinnasta, kumpi luku on isona ja mihin väri perustuu.</li><li>Kentän rajat ja pesät miesten kentän mitoin. takakenttä on tiivistetty, jotta kenttä mahtuu ruudulle. Lyhyissä kiilat kotipesältä: reunat ovat rajan tuntuma (keskikiila kapenee kotipesää kohti), niissä näkyy osuus, vaihto-% ja lyöntimäärä (kpl). Vie hiiri laatikon päälle tai avaa Ruudukko, niin näet kaikki luvut.</li></ul></div>` : `
         <div class="sp-kentta" role="table" aria-label="Lyönnit laatikoittain">
           <span></span>${SARAKKEET.map((s) => `<span class="sp-sar">${s}</span>`).join("")}
           ${[0, 1, 2].map((r) => `<span class="sp-riv"><b>${RIVIT[r]}</b><small>${RIVI_ALA[r]}</small></span>${[0, 1, 2].map((c) => solu(oma.laatikot[r * 3 + c], r * 3 + c)).join("")}`).join("")}

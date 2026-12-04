@@ -66,7 +66,7 @@ function kenttaKuva(oma, sr, vari, kaanna) {
     ${laat}
     ${[-7, 7].map((x) => `<line x1="${kx(x)}" y1="${ky(96)}" x2="${kx(x)}" y2="${ky(0)}" class="sp-k-raja" clip-path="url(#sp-k-clip)"/>`).join("")}
     ${[50, 20].map((y) => `<line x1="${kx(-21)}" y1="${ky(y)}" x2="${kx(21)}" y2="${ky(y)}" class="sp-k-raja" clip-path="url(#sp-k-clip)"/><text x="${kx(-24.6)}" y="${(+ky(y) + 0.6).toFixed(2)}" class="sp-k-m">${y} m</text>`).join("")}
-    ${polku([0, 0], P[1])}${polku(P[1], P[2])}${polku(P[2], P[3])}
+    ${polku(P[1], P[2])}${polku(P[2], P[3])}
     <polygon points="${pol}" class="sp-k-reuna"/>
     ${PESAT.map(pesa).join("")}
     <path d="M ${kx(-3)} ${ky(0)} A 3 3 0 0 0 ${kx(3)} ${ky(0)}" class="sp-k-kotipesa"/>

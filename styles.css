@@ -3473,3 +3473,4 @@ button.linkki:hover { color: var(--red); }
 @media (max-width: 800px) { .sp-kentta-kuva { grid-template-columns: 1fr; } .sp-svg { width: 100%; max-height: none; margin: 0 auto; } }
 .sp-havainnot { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14.5px; color: var(--ink-2); max-width: 95ch; }
 .sp-havainnot b { color: var(--ink); }
+.sp-k-iso.hyva { fill: var(--green); } .sp-k-iso.heikko { fill: #ff8f86; }

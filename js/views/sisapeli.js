@@ -1,14 +1,16 @@
 // Sisäpelin lyönnit (4.12.2026, Jugi + Anssi): Valmentajien huone → MSU:n pelitapa lyöntien kohdistumisena.
 // Kenttä 3 × 3 laatikkoon: mihin KPL:n lyönnit kohdistuivat, tuliko vaihto ja miten jakauma eroaa sarjasta;
 // pelaajittain laatikot. Toinen näkymä: vastustajien lyönnit KPL:ää vastaan (miten vaihdot on tehty KPL:ää vastaan).
-// Data: YDIN 2027 -repon lyonnit_<kausi>/joukkueet/KPL.json ja sarja.json (pesistulokset.fi:n ottelutapahtumat,
-// iltaajo). Laskenta js/sisapeliydin.js. Talvisuper omana sarjanaan, kun sen lyönnit tulevat YDINiin (KPL 9.1.2027).
+// Data: Keskuksen oma kopio data/sisapeli/lyonnit_<kausi>/joukkueet/KPL.json ja sarja.json (4.12.2026, Jugi: YDIN ei
+// tarvitse tätä vielä). Tiedostot tuotetaan YDIN 2027 -koodilla (ydin/lyonnit.py, kokoa_joukkueet + sarjan_laatikot)
+// pesistulokset.fi:n ottelutapahtumista ja kopioidaan tänne. Laskenta js/sisapeliydin.js.
+// Talvisuper omana sarjanaan, kun sen ottelut alkavat (KPL 9.1.2027).
 // Myöhemmin: E-pesiksen merkatut / merkkaamattomat lyönnit samaan näkymään, kun data saadaan.
 import { tila } from "../db.js";
 import { $, $$, esc } from "../util.js";
 import { purku, suodata, ruudukko, sarjanRuudukko, ryhmittain } from "../sisapeliydin.js";
 
-const LAHDE = "https://raw.githubusercontent.com/Jugisoft/ydin-2027/main/data/out";
+const LAHDE = "./data/sisapeli";
 const JOUKKUE = "KPL";
 const KAUDET = [2027, 2026];   // Superpesis; lisää uusi kausi alkuun
 const RIVIT = ["Pitkä", "Keskipitkä", "Lyhyt"], RIVI_ALA = ["yli 50 m", "20–50 m", "alle 20 m"];
@@ -16,13 +18,58 @@ const SARAKKEET = ["3-rajan puoli", "Keski", "2-rajan puoli"];
 const LAATIKKO_NIMI = (b) => `${RIVIT[Math.floor(b / 3)].toLowerCase()} ${["3-rajan puolelle", "keskelle", "2-rajan puolelle"][b % 3]}`;
 const PIENI_N = 10;
 
+// Kenttäkuva (4.12.2026, Jugi): laatikot pesäpallokentän muodossa. Metreinä kotipesästä: sivuttain ±21 m
+// (keski ±7 m), syvyys 0–92 m (rajat 20 m ja 50 m). Syvyys tiivistetty paloittain (lyhyt 1,0 · keskipitkä 0,7 ·
+// pitkä 0,5), jotta kuva mahtuu ruudulle ja lyhyiden laatikoiden luvut erottuvat.
+// Pesät ja etukentän muoto suuntaa antavasti.
+const KX = 1;
+const syv = (y) => (y <= 20 ? y : y <= 50 ? 20 + (y - 20) * 0.7 : 41 + (y - 50) * 0.5);   // 0 → 0, 92 → 62
+const KORKEUS = syv(92);
+const kx = (x) => (x * KX).toFixed(2), ky = (y) => (KORKEUS - syv(y)).toFixed(2);
+const KENTTA = [[-11, 0], [11, 0], [21, 7], [21, 92], [-21, 92], [-21, 7]];
+const RAJAT_X = [-21, -7, 7, 21], RAJAT_Y = [92, 50, 20, 0];
+function kenttaKuva(oma, sr, vari, kaanna) {
+  const pol = KENTTA.map(([x, y]) => `${kx(x)},${ky(y)}`).join(" ");
+  const laat = oma.laatikot.map((b, i) => {
+    const r = Math.floor(i / 3), c = i % 3;
+    const x0 = RAJAT_X[c], x1 = RAJAT_X[c + 1], y1 = RAJAT_Y[r], y0 = RAJAT_Y[r + 1];
+    const s = sr.laatikot[i], pieni = b.n < PIENI_N;
+    // tekstin paikka: lyhyiden reunalaatikoiden näkyvä osa on sisempänä
+    const cx = r === 2 && c !== 1 ? (c === 0 ? -14.5 : 14.5) : (x0 + x1) / 2;
+    const ym = (syv(y0) + syv(y1)) / 2 + (r === 2 ? 2.2 : 0), cyy = KORKEUS - ym;   // keskikohta kuvan koordinaateissa
+    const ero = (o, sa, k) => { const t = pp(o, sa, k).replace(/<[^>]+>/g, ""); return t ? ` (${t})` : ""; };
+    const luokka = (o, sa, k) => { const h = pp(o, sa, k); return /hyva/.test(h) ? "hyva" : /heikko/.test(h) ? "heikko" : ""; };
+    const iso = r === 2 && c !== 1 ? 2.4 : 3.1;
+    return `<g class="sp-k-laatikko"><title>${esc(LAATIKKO_NIMI(i))}: ${b.n} lyöntiä · osuus ${fi(b.osuus)} % (sarja ${fi(s.osuus)} %) · vaihto ${b.vaihto == null ? "–" : fi(b.vaihto) + " %"} (sarja ${fi(s.vaihto)} %)</title>
+      <rect x="${kx(x0)}" y="${ky(y1)}" width="${(x1 - x0) * KX}" height="${(syv(y1) - syv(y0)).toFixed(2)}" style="--t:${(0.08 + 0.62 * vari(b)).toFixed(2)}" clip-path="url(#sp-k-clip)"/>
+      <text x="${kx(cx)}" y="${(cyy - 1.6).toFixed(2)}" class="sp-k-iso" style="font-size:${iso}px">${fi(b.osuus)} %</text>
+      <text x="${kx(cx)}" y="${(cyy + 0.9).toFixed(2)}" class="sp-k-pieni">sarja ${fi(s.osuus)}${ero(b.osuus, s.osuus, null)}</text>
+      <text x="${kx(cx)}" y="${(cyy + 3.1).toFixed(2)}" class="sp-k-v ${pieni ? "" : luokka(b.vaihto, s.vaihto, kaanna)}">V ${b.vaihto == null ? "–" : fi(b.vaihto) + " %"}${pieni ? "*" : ero(b.vaihto, s.vaihto, kaanna)}</text>
+      ${r !== 2 || c === 1 ? `<text x="${kx(cx)}" y="${(cyy + 5).toFixed(2)}" class="sp-k-n">${b.n} lyöntiä</text>` : ""}</g>`;
+  }).join("");
+  const pesa = (x, y, t) => `<g class="sp-k-pesa"><rect x="${(+kx(x) - 1).toFixed(2)}" y="${(+ky(y) - 1).toFixed(2)}" width="2" height="2" transform="rotate(45 ${kx(x)} ${ky(y)})"/><text x="${kx(x)}" y="${(+ky(y) + 0.7).toFixed(2)}">${t}</text></g>`;
+  return `<svg class="sp-svg" viewBox="-25 -3 50 ${(KORKEUS + 9).toFixed(1)}" role="img" aria-label="Lyönnit laatikoittain pesäpallokentällä">
+    <defs><clipPath id="sp-k-clip"><polygon points="${pol}"/></clipPath></defs>
+    <polygon points="${pol}" class="sp-k-pohja"/>
+    ${laat}
+    ${[-7, 7].map((x) => `<line x1="${kx(x)}" y1="${ky(92)}" x2="${kx(x)}" y2="${ky(0)}" class="sp-k-raja" clip-path="url(#sp-k-clip)"/>`).join("")}
+    ${[50, 20].map((y) => `<line x1="${kx(-21)}" y1="${ky(y)}" x2="${kx(21)}" y2="${ky(y)}" class="sp-k-raja" clip-path="url(#sp-k-clip)"/><text x="${kx(-24.6)}" y="${(+ky(y) + 0.6).toFixed(2)}" class="sp-k-m">${y}</text>`).join("")}
+    <polygon points="${pol}" class="sp-k-reuna"/>
+    ${pesa(-21, 17, "1")}${pesa(21, 36, "2")}${pesa(-21, 60, "3")}
+    <circle cx="${kx(0)}" cy="${(+ky(0) + 1.2).toFixed(2)}" r="1.1" class="sp-k-koti"/>
+    <text x="${kx(0)}" y="${(+ky(0) + 4.3).toFixed(2)}" class="sp-k-m keski">kotipesä</text>
+    <text x="${kx(-20)}" y="${(+ky(92) - 1).toFixed(2)}" class="sp-k-m">3-raja</text>
+    <text x="${kx(20)}" y="${(+ky(92) - 1).toFixed(2)}" class="sp-k-m loppu">2-raja</text>
+  </svg>`;
+}
+
 const muisti = new Map();
 const hae = (polku) => {
   if (!muisti.has(polku)) muisti.set(polku, fetch(`${LAHDE}/${polku}`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   return muisti.get(polku);
 };
 
-const S = { nako: "oma", kausi: null, vaihe: "r", kansio: null, palot: null, lyonti: null, lyoja: null, vastustaja: null, vari: "osuus", ryhma: "lyojat", laittomat: "mukana" };
+const S = { kuva: "kentta", nako: "oma", kausi: null, vaihe: "r", kansio: null, palot: null, lyonti: null, lyoja: null, vastustaja: null, vari: "osuus", ryhma: "lyojat", laittomat: "mukana" };
 
 const fi = (x, d = 0) => (x == null ? "–" : x.toFixed(d).replace(".", ","));
 // kaanna = null: neutraali ero (esim. lyöntien osuus ei ole hyvä tai huono)
@@ -41,7 +88,7 @@ export async function nayta(main, nako) {
   main.innerHTML = `<p class="lataa">Ladataan lyöntejä…</p>`;
   const saatavilla = [];
   for (const k of KAUDET) { const d = await hae(`lyonnit_${k}/joukkueet/${JOUKKUE}.json`); if (d) saatavilla.push(k); }
-  if (!saatavilla.length) { main.innerHTML = `<h1>Sisäpelin lyönnit</h1><p class="tyhja">Lyöntidataa ei saatu ladattua (YDIN 2027 -repo).</p>`; return; }
+  if (!saatavilla.length) { main.innerHTML = `<h1>Sisäpelin lyönnit</h1><p class="tyhja">Lyöntidataa ei saatu ladattua.</p>`; return; }
   if (!saatavilla.includes(S.kausi)) S.kausi = saatavilla[0];
   const [D, sarja] = await Promise.all([hae(`lyonnit_${S.kausi}/joukkueet/${JOUKKUE}.json`), hae(`lyonnit_${S.kausi}/sarja.json`)]);
   const rivit = (S.nako === "oma" ? D.omat : D.vastaan).map(purku);
@@ -61,8 +108,9 @@ export async function nayta(main, nako) {
     const vastustajat = [...new Set(rivit.map((r) => r.vastustaja))].sort();
     const kohde = S.lyoja != null ? nimi(S.lyoja) : S.nako === "oma" ? "KPL" : S.vastustaja ? `${S.vastustaja} KPL:ää vastaan` : "Vastustajat KPL:ää vastaan";
 
+    const variF = (b) => (S.vari === "osuus" ? b.osuus / maxO : b.vaihto == null ? 0 : Math.max(0, Math.min(1, (b.vaihto - 20) / 60)));
     const solu = (b, i) => {
-      const s = sr.laatikot[i], vari = S.vari === "osuus" ? b.osuus / maxO : b.vaihto == null ? 0 : Math.max(0, Math.min(1, (b.vaihto - 20) / 60));
+      const s = sr.laatikot[i], vari = variF(b);
       const pieni = b.n < PIENI_N;
       return `<div class="sp-laatikko${pieni ? " sp-pieni" : ""}" style="--t:${(0.08 + 0.62 * vari).toFixed(2)}" title="${esc(LAATIKKO_NIMI(i))}: ${b.n} lyöntiä">
         <div class="sp-l-osuus"><b class="num">${fi(b.osuus)} %</b><small>sarja ${fi(s.osuus)} % ${pp(b.osuus, s.osuus, null)}</small></div>
@@ -77,6 +125,17 @@ export async function nayta(main, nako) {
     main.innerHTML = `
       <header class="vh-paa"><div><p class="vh-murupolku"><a href="#/huone">← Valmentajien huone</a></p><h1>Sisäpelin lyönnit</h1>
         <p class="ingressi">Mihin lyönnit kohdistuvat ja tuleeko vaihto. Kenttä on jaettu yhdeksään laatikkoon kotipesän takaa katsottuna. Vain valmennukselle.</p></div></header>
+      <details class="paneeli sp-ohje"${S.ohjeAuki ?? innerWidth > 700 ? " open" : ""}><summary>Näin luet tätä sivua</summary>
+        <ol>
+          <li><b>Laatikko</b> = kentän alue, johon lyönti meni: pitkä (yli 50 m), keskipitkä (20–50 m) tai lyhyt (alle 20 m) × 3-rajan puoli, keski (±7 m keskilinjasta) tai 2-rajan puoli. Kuva on kotipesältä katsottuna, kotipesä alhaalla.</li>
+          <li><b>Osuus</b> kertoo pelitavasta: kuinka suuri osa lyönneistä meni laatikkoon. Vertaa sarjaan: +5 = KPL lyö sinne 5 prosenttiyksikköä enemmän kuin sarjan joukkueet keskimäärin samoissa tilanteissa. Osuus ei ole hyvä tai huono, siksi se ei ole värikoodattu.</li>
+          <li><b>Vaihto-%</b> kertoo tehosta: kuinka moni laatikon lyönneistä toi vaihdon eli onnistuneen kärkilyönnin (kärkietenijä eteni, 0-tilanteessa lyöjä pääsi kentälle, juoksu tai kunnari). Vihreä = sarjaa parempi, punainen = heikompi.</li>
+          <li><b>Lue yhdessä:</b> paljon lyöntejä ja hyvä vaihto-% = toimiva ase. Paljon lyöntejä ja heikko vaihto-% = vastustaja on varautunut tai lyönti ei osu. Vähän lyöntejä ja hyvä vaihto-% = käyttämätön mahdollisuus (tarkista otanta).</li>
+          <li><b>Vastustajat KPL:ää vastaan</b> = sama vastustajien lyönneistä. Värit käännetty: vihreä = vastustaja onnistui sarjaa heikommin eli KPL:n ulkopeli toimi siinä laatikossa.</li>
+          <li><b>Rajaa tilanteella:</b> 0-tilanteen (kentälle pääsy), 1- ja 2-tilanteen sekä takatilanteen lyönnit ovat eri pelejä. Tilanne-, palo- ja lyöntivalinnat koskevat myös sarjavertailua.</li>
+          <li><b>Pieni otanta:</b> * = alle ${PIENI_N} lyöntiä. Yksittäisen pelaajan prosentit heiluvat paljon, katso myös lyöntimäärä.</li>
+          <li><b>Laittomat:</b> laittoman lyönnin kohta on usein rajan takana ja vääristää reunalaatikoita. Valitse Laittomat pois, kun tutkit sijoittelua.</li>
+        </ol></details>
       <nav class="tk-valilehdet vh-valilehdet" aria-label="Näkymä">
         <a class="chip" href="#/sisapeli/oma" aria-pressed="${S.nako === "oma"}">KPL:n sisäpeli</a>
         <a class="chip" href="#/sisapeli/vastaan" aria-pressed="${S.nako === "vastaan"}">Vastustajat KPL:ää vastaan</a></nav>
@@ -100,12 +159,14 @@ export async function nayta(main, nako) {
       </div>
 
       <section class="paneeli sp-kentta-paneeli">
-        <div class="sp-kentta-paa"><h2 class="ko-h2">Laatikot · ${esc(kohde)}</h2><div class="sp-ryhma">${chipit("Laittomat", "laittomat", [["mukana", "Mukana"], ["pois", "Pois"]])}${chipit("Väri", "vari", [["osuus", "Lyöntien osuus"], ["vaihto", "Vaihto-%"]])}</div></div>
+        <div class="sp-kentta-paa"><h2 class="ko-h2">Laatikot · ${esc(kohde)}</h2><div class="sp-ryhma">${chipit("Kuva", "kuva", [["kentta", "Kenttä"], ["ruudukko", "Ruudukko"]])}${chipit("Laittomat", "laittomat", [["mukana", "Mukana"], ["pois", "Pois"]])}${chipit("Väri", "vari", [["osuus", "Lyöntien osuus"], ["vaihto", "Vaihto-%"]])}</div></div>
+        ${S.kuva === "kentta" ? `<div class="sp-kentta-kuva">${kenttaKuva(oma, sr, variF, kaanna)}
+          <ul class="sp-k-selite pieni"><li><b>Iso luku</b> = osuus lyönneistä</li><li><b>sarja</b> = koko sarjan osuus samassa laatikossa (ero prosenttiyksikköinä)</li><li><b>V</b> = vaihto-% laatikon lyönneistä, suluissa ero sarjaan${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin)" : " (vihreä = sarjaa parempi)"}</li><li>Syvyys on tiivistetty (pitkät eniten), jotta kenttä mahtuu ruudulle; lyhyiden reunalaatikoiden lyöntimäärä näkyy hiirellä ja Ruudukossa. Pesät suuntaa antavasti. Vie hiiri laatikon päälle tai avaa Ruudukko, niin näet kaikki luvut.</li></ul></div>` : `
         <div class="sp-kentta" role="table" aria-label="Lyönnit laatikoittain">
           <span></span>${SARAKKEET.map((s) => `<span class="sp-sar">${s}</span>`).join("")}
           ${[0, 1, 2].map((r) => `<span class="sp-riv"><b>${RIVIT[r]}</b><small>${RIVI_ALA[r]}</small></span>${[0, 1, 2].map((c) => solu(oma.laatikot[r * 3 + c], r * 3 + c)).join("")}`).join("")}
           <span></span><span class="sp-koti" aria-hidden="true">▲ kotipesä</span>
-        </div>
+        </div>`}
         <p class="vihje">Osuus = laatikon lyönnit / kaikki lyönnit valinnoilla. Vaihto = onnistunut kärkilyönti: kärkietenijä eteni (0-tilanteessa lyöjä pääsi kentälle), juoksu tai kunnari; takapalolliset kärkilyönnit mukana. Laittomat pois = laatikoissa ja taulukossa vain sallitut lyönnit (laittoman lyönnin kohta on usein rajan takana). Sarja = kaikkien Superpesis-joukkueiden lyönnit samoilla valinnoilla. ${kaanna ? "Vastustajien kohdalla vihreä = vastustaja onnistui sarjaa heikommin (KPL:n ulkopeli onnistui)." : "Vihreä = parempi kuin sarja."} * = alle ${PIENI_N} lyöntiä.</p>
       </section>
 
@@ -120,8 +181,9 @@ export async function nayta(main, nako) {
             <td class="n num pieni">${fi(r.palo)} %</td><td class="n num pieni">${fi(r.koppi)} %</td></tr>`).join("") || `<tr><td colspan="7" class="tyhja">Ei lyöntejä näillä valinnoilla.</td></tr>`}
         </tbody></table></div>
       </section>
-      <p class="pieni sp-lahde">Lähde: pesistulokset.fi:n ottelutapahtumat (YDIN 2027, päivittyy iltaisin). Lyönnin kohta kenttäkuvasta metreiksi: sivurajat ±42 m, kotipesä 0 m. Merkatut ja merkkaamattomat lyönnit tulevat näkymään, kun E-pesiksen data saadaan.</p>`;
+      <p class="pieni sp-lahde">Lähde: pesistulokset.fi:n ottelutapahtumat, Superpesis 2026 (tilannekuva 4.12.2026). Lyönnin kohta kenttäkuvasta metreiksi: sivurajat ±42 m, kotipesä 0 m. Merkatut ja merkkaamattomat lyönnit tulevat näkymään, kun E-pesiksen data saadaan.</p>`;
 
+    const oh = $(".sp-ohje", main); if (oh) oh.ontoggle = () => { S.ohjeAuki = oh.open; };
     $$("[data-s]", main).forEach((b) => (b.onclick = () => {
       const k = b.dataset.s, v = b.dataset.v;
       if (k === "kausi") { if (v === "talvi") return; S.kausi = +v; nayta(main, S.nako); return; }

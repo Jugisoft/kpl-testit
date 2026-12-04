@@ -130,7 +130,7 @@ const SIVUT = [
       ["Cooper", "12 min juoksu, kierros 261 m. Syötössä voi kirjoittaa 11+110 (= 11 kierrosta + 110 m). Hapenottokyvyn arvio (ml/kg/min) = (matka − 504,9) ÷ 44,73."],
       ["Parempi kuin %", "Kuinka monta prosenttia vertailuryhmästä pelaaja on ohittanut kauden parhaalla tuloksellaan."],
     ] },
-  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261204-4",
+  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261204-5",
     mita: "KPL:n omat ulkopelin kuviot. Kirjasto tilannekansioittain (0-tilanne, 1-tilanne, 2-tilanne, Takatilanne), variaatiot vapaasti nimettäviä kansion sisällä.",
     kohdat: [
       ["Pikavalinta (puhelin)", "Puhelimella sivun ylälaidassa pomppuvalikot Tilanne ja Variaatio, joista kirjaston kuvion saa auki rullaamatta alas. ‹ › selaa saman tilanteen variaatioita. Koneella kirjasto on vasemmalla, joten valikkoa ei näytetä."],
@@ -191,9 +191,9 @@ const SIVUT = [
       ["Oma ehdotus", "Avoimen oman ehdotuksen voi poistaa. Ylläpitäjä vaihtaa tilan ja vastaa."],
     ] },
   { id: "sisapeli", nimi: "Sisäpelin lyönnit (valmennus)", linkki: "#/sisapeli",
-    mita: "Miesten pelitapa lyöntien kohdistumisena (4.12.2026, Jugi ja Anssi): mihin lyönnit on kohdistettu, tuliko vaihto ja miten jakauma eroaa sarjasta. Toisessa näkymässä vastustajien lyönnit KPL:ää vastaan eli miten vaihdot on tehty KPL:ää vastaan. Vain valmennukselle. Lähde: pesistulokset.fi:n ottelutapahtumat (YDIN, päivittyy iltaisin).",
+    mita: "Miesten pelitapa lyöntien kohdistumisena (4.12.2026, Jugi ja Anssi): mihin lyönnit on kohdistettu, tuliko vaihto ja miten jakauma eroaa sarjasta. Toisessa näkymässä vastustajien lyönnit KPL:ää vastaan eli miten vaihdot on tehty KPL:ää vastaan. Vain valmennukselle. Sivun yläosassa on avattava tulkintaohje (Näin luet tätä sivua). Lähde: pesistulokset.fi:n ottelutapahtumat, Superpesis 2026 (tilannekuva 4.12.2026).",
     kohdat: [
-      ["Laatikot", "Kenttä kotipesän takaa katsottuna 3 × 3: pitkä (yli 50 m), keskipitkä (20–50 m) ja lyhyt (alle 20 m) × 3-rajan puoli (yli 7 m keskilinjasta), keski (±7 m) ja 2-rajan puoli. Sama jako kuin pelaajan Minun pelini -suuntakartassa."],
+      ["Laatikot", "Kuva-valinnalla Kenttä (pesäpallokentän muoto, syvyys tiivistetty) tai Ruudukko (kaikki luvut). Kenttä kotipesän takaa katsottuna 3 × 3: pitkä (yli 50 m), keskipitkä (20–50 m) ja lyhyt (alle 20 m) × 3-rajan puoli (yli 7 m keskilinjasta), keski (±7 m) ja 2-rajan puoli. Sama jako kuin pelaajan Minun pelini -suuntakartassa."],
       ["Osuus", "Laatikon lyönnit / kaikki lyönnit valinnoilla, vertailuna koko sarja (kaikki Superpesis-joukkueet samoilla valinnoilla). Ero sarjaan prosenttiyksikköinä."],
       ["Vaihto", "Onnistunut kärkilyönti: kärkietenijä eteni (0-tilanteessa lyöjä pääsi kentälle), juoksu tai kunnari; takapalolliset kärkilyönnit mukana. Vihreä = parempi kuin sarja; vastustajien näkymässä vihreä = vastustaja onnistui sarjaa heikommin eli KPL:n ulkopeli toimi. * = alle 10 lyöntiä."],
       ["Valinnat", "Sarja ja kausi (Talvisuper omana sarjanaan, kun sen ottelut alkavat), runkosarja / kaikki ottelut, tilanne (0-, 1-, 2- tai takatilanne), palot ennen lyöntiä, monesko lyönti, pelaaja tai vastustaja, laittomat mukana / pois, väri osuuden tai vaihto-%:n mukaan."],

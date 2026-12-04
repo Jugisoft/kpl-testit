@@ -204,11 +204,6 @@ export async function nayta(main, nako) {
         <div><b class="num">${fi(tunn.laiton)} %</b><span>laiton · sarja ${fi(srTunn.laiton)} %</span></div>
       </div>
 
-      ${ANALYYSI[S.kausi]?.[S.nako] ? `<section class="paneeli sp-analyysi">
-        <h2 class="ko-h2">Tärkeimmät havainnot · Superpesis ${S.kausi}</h2>
-        <p class="pieni">${S.nako === "oma" ? "KPL:n omat lyönnit" : "Vastustajien lyönnit KPL:ää vastaan"}, runkosarja, laittomat mukana. Sija = KPL:n sija 12 joukkueen joukossa${S.nako === "vastaan" ? " (1. = vastustajat onnistuivat vähiten)" : ""}. Luvut voi tarkistaa alla olevista valinnoista.</p>
-        <ol class="sp-havainnot">${ANALYYSI[S.kausi][S.nako].map(([o, t]) => `<li><b>${esc(o)}.</b> ${esc(t)}</li>`).join("")}</ol>
-      </section>` : ""}
       <section class="paneeli sp-kentta-paneeli">
         <div class="sp-kentta-paa"><h2 class="ko-h2">Laatikot · ${esc(kohde)}</h2><div class="sp-ryhma">${chipit("Kuva", "kuva", [["kentta", "Kenttä"], ["ruudukko", "Ruudukko"]])}${chipit("Laittomat", "laittomat", [["mukana", "Mukana"], ["pois", "Pois"]])}${chipit("Näytä", "vari", [["osuus", "Lyöntien osuus"], ["vaihto", "Vaihto-%"]])}</div></div>
         ${S.kuva === "kentta" ? `<div class="sp-kentta-kuva">${kenttaKuva(oma, sr, variF, kaanna, S.vari)}
@@ -223,6 +218,11 @@ export async function nayta(main, nako) {
         <p class="vihje">Osuus = laatikon lyönnit / kaikki lyönnit valinnoilla. Vaihto = onnistunut kärkilyönti: kärkietenijä eteni (0-tilanteessa lyöjä pääsi kentälle), juoksu tai kunnari; takapalolliset kärkilyönnit mukana. Laittomat pois = laatikoissa ja taulukossa vain sallitut lyönnit (laittoman lyönnin kohta on usein rajan takana). Sarja = kaikkien Superpesis-joukkueiden lyönnit samoilla valinnoilla. ${kaanna ? "Vastustajien kohdalla vihreä = vastustaja onnistui sarjaa heikommin (KPL:n ulkopeli onnistui)." : "Vihreä = parempi kuin sarja."} * = alle ${PIENI_N} lyöntiä.</p>
       </section>
 
+      ${ANALYYSI[S.kausi]?.[S.nako] ? `<section class="paneeli sp-analyysi">
+        <h2 class="ko-h2">Tärkeimmät havainnot · Superpesis ${S.kausi}</h2>
+        <p class="pieni">${S.nako === "oma" ? "KPL:n omat lyönnit" : "Vastustajien lyönnit KPL:ää vastaan"}, runkosarja, laittomat mukana. Sija = KPL:n sija 12 joukkueen joukossa${S.nako === "vastaan" ? " (1. = vastustajat onnistuivat vähiten)" : ""}. Luvut voi tarkistaa yllä olevista valinnoista.</p>
+        <ol class="sp-havainnot">${ANALYYSI[S.kausi][S.nako].map(([o, t]) => `<li><b>${esc(o)}.</b> ${esc(t)}</li>`).join("")}</ol>
+      </section>` : ""}
       <section class="paneeli sp-pelaajat">
         <div class="sp-kentta-paa"><h2 class="ko-h2">${onJoukkueet ? "Vastustajat joukkueittain" : S.nako === "oma" ? "Pelaajat laatikoittain" : "Vastustajien lyöjät"}</h2>
           ${S.nako === "vastaan" ? chipit("Ryhmittely", "ryhma", [["lyojat", "Lyöjittäin"], ["joukkueet", "Joukkueittain"]]) : ""}</div>

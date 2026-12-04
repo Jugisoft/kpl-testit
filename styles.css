@@ -3379,3 +3379,27 @@ button.linkki:hover { color: var(--red); }
   .ps-signaalit { grid-template-columns: 1fr 1fr; }
   .ps-signaalit li { padding: 6px 8px; font-size: 12px; }
 }
+
+/* Lyöntityyppien kooste (4.12.2026) */
+.ly-tyypit { margin-top: 28px; }
+.ly-tyypit-paa { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ly-tyypit-paa h2 { margin: 0; }
+.ly-tyypit-ala { margin: 8px 0 12px; }
+.ly-tyypit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.ly-tr { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.ly-tr h3 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: baseline; gap: 6px; }
+.ly-tr h3 b { font-size: 20px; margin-left: auto; }
+.ly-tr h3 small { color: var(--ink-3); font-weight: 400; min-width: 40px; text-align: right; }
+.ly-tr ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ly-tr li { display: grid; grid-template-columns: minmax(110px, 1.1fr) 1.4fr 52px 40px; gap: 8px; align-items: center; font-size: 14px; }
+.ly-tr-nimi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ly-tr-nimi small { display: block; font-size: 11px; color: var(--ink-3); }
+.ly-tr-palkki { height: 10px; background: var(--line-2); border-radius: 5px; overflow: hidden; }
+.ly-tr-palkki i { display: block; height: 100%; border-radius: 5px; }
+.ly-tr-kova .ly-tr-palkki i { background: var(--kpl); }
+.ly-tr-pieni .ly-tr-palkki i { background: rgba(56,214,255,.7); }
+.ly-tr-yleinen .ly-tr-palkki i { opacity: .45; }
+.ly-tr li b { text-align: right; }
+.ly-tr li small.num { color: var(--ink-3); text-align: right; }
+@media (max-width: 520px) { .ly-tr li { grid-template-columns: minmax(90px, 1fr) 1fr 44px 34px; gap: 6px; font-size: 13px; } }
+

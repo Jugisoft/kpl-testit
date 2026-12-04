@@ -4,6 +4,7 @@ import { sb, tila } from "../db.js";
 import { $, $$, esc, pvm, ilmoita, palkki } from "../util.js";
 import { lataaNimet, kirjoittajanNimi } from "../keskus.js";
 import { PROFIILIT } from "../kuormaydin.js";
+import { lajiKooste } from "../lyontityypit.js";
 
 // 14.11.2026: pääluokat Pienet ja Kovat korvaavat erittelemättömät
 const KAIKKI = "Kaikki lyönnit";   // missio, johon lasketaan kaikki lajit
@@ -141,6 +142,39 @@ function viikkoPylvaat(kirjaukset) {
   })()}`;
 }
 
+// 4.12.2026 (Jugi): lyöntityyppien kooste – lajeittainen jakauma, vaikka lajille ei olisi missiota.
+// Kovat / pienet samalla jaolla kuin missioissa ja viikkopylväissä. Jakso muistetaan sivujen välillä.
+const TYYPPIJAKSOT = [["4vk", "4 viikkoa"], ["12vk", "12 viikkoa"], ["kaikki", "Kaikki"]];
+let tyyppiJakso = "4vk";
+const tyyppiAlku = (j) => (j === "4vk" ? lisaaPv(tanaan(), -27) : j === "12vk" ? lisaaPv(maanantai(tanaan()), -77) : "");
+function lyontityypit(kirjaukset, otsikko = "Lyöntityypit", selite = "") {
+  const r = lajiKooste(kirjaukset, onPieni, tyyppiAlku(tyyppiJakso));
+  const max = Math.max(1, ...[...r.kovat.lajit, ...r.pienet.lajit].map((x) => x.maara));
+  const ryhma = (nimi, g, luokka) => `<div class="ly-tr ${luokka}">
+    <h3><span class="${luokka === "ly-tr-kova" ? "ly-sel-kova" : "ly-sel-pieni"}" aria-hidden="true"></span>${nimi} <b class="num">${luku(g.maara)}</b> <small>${Math.round(g.pct)} %</small></h3>
+    ${g.lajit.length ? `<ul>${g.lajit.map((x) => `<li${x.erittelematon ? ' class="ly-tr-yleinen"' : ""}>
+      <span class="ly-tr-nimi">${esc(x.laji)}${x.erittelematon ? "<small>erittelemättä</small>" : ""}</span>
+      <span class="ly-tr-palkki" aria-hidden="true"><i style="width:${(100 * x.maara) / max}%"></i></span>
+      <b class="num">${luku(x.maara)}</b><small class="num">${Math.round(x.pct)} %</small></li>`).join("")}</ul>` : `<p class="pieni">Ei kirjauksia.</p>`}
+  </div>`;
+  return `<section class="ly-tyypit" data-tyypit>
+    <div class="ly-tyypit-paa"><h2>${esc(otsikko)}</h2>
+      <div class="ly-aika" role="group" aria-label="Jakso">${TYYPPIJAKSOT.map(([k, n]) => `<button type="button" class="chip" data-tjakso="${k}" aria-pressed="${tyyppiJakso === k}">${n}</button>`).join("")}</div></div>
+    ${r.yht ? `<p class="pieni ly-tyypit-ala">${selite ? `${esc(selite)} · ` : ""}<b class="num">${luku(r.yht)}</b> lyöntiä · lajeittain eritelty <b class="num">${Math.round(r.erittelyPct)} %</b>${r.erittelyPct < 100 ? " (loput kirjattu pelkkinä Kovat / Pienet)" : ""}</p>
+    <div class="ly-tyypit-grid">${ryhma("Kovat", r.kovat, "ly-tr-kova")}${ryhma("Pienet ja näpyt", r.pienet, "ly-tr-pieni")}</div>`
+    : `<p class="tyhja">Ei kirjattuja lyöntejä tällä jaksolla.</p>`}
+  </section>`;
+}
+function kytkeTyypit(juuri, kirjaukset, otsikko, selite) {
+  const el = $("[data-tyypit]", juuri);
+  if (!el) return;
+  $$("[data-tjakso]", el).forEach((b) => (b.onclick = () => {
+    tyyppiJakso = b.dataset.tjakso;
+    el.outerHTML = lyontityypit(kirjaukset, otsikko, selite);
+    kytkeTyypit(juuri, kirjaukset, otsikko, selite);
+  }));
+}
+
 function historia(kirjaukset, muokattava) {
   const viim = [...kirjaukset].sort((a, b) => b.pvm.localeCompare(a.pvm) || b.luotu.localeCompare(a.luotu)).slice(0, 40);
   if (!viim.length) return `<p class="tyhja">Ei vielä kirjauksia.</p>`;
@@ -266,8 +300,10 @@ async function paivakirja(main, email, muokattava) {
       <section><h2>Lyönnit viikoittain</h2>${viikkoPylvaat(kirjaukset)}</section>
       <section><h2>Viimeisimmät kirjaukset</h2>${historia(kirjaukset, muokattava)}</section>
     </div>
+    ${lyontityypit(kirjaukset)}
     ${arkisto.length ? `<details class="ly-arkisto"><summary>Päättyneet missiot (${arkisto.length})</summary><div class="ly-missiot">${arkisto.map((m) => missioKortti(m, laske(m, kirjaukset), false)).join("")}</div></details>` : ""}`;
 
+  kytkeTyypit(main, kirjaukset);
   if (!muokattava) return;
   const f = $("#ly-kirjaus"), mi = f.elements.maara;
   const valitse = (l) => { valittuLaji = l; $$("[data-laji]", f).forEach((b) => b.setAttribute("aria-pressed", sama(b.dataset.laji, l || "~"))); };
@@ -375,6 +411,10 @@ async function seuranta(main) {
     const ms = missiot.filter((m) => m.omistaja === e && !m.arkistoitu).map((m) => ({ m, s: laske(m, kirjaukset) }));
     return { e, nimi: kirjoittajanNimi(e) || e.split("@")[0], ms, vk4: omat.filter((k) => k.pvm > raja4).reduce((s, k) => s + k.maara, 0), viim: omat[0]?.pvm };
   }).sort((a, b) => a.nimi.localeCompare(b.nimi, "fi"));
+  // 4.12.2026: lyöntityypit koko valitulle ryhmälle
+  const valitut = new Set(henkilot);
+  const ryhmanKirjaukset = kirjaukset.filter((k) => valitut.has(k.omistaja));
+  const ryhmanOtsikko = `Lyöntityypit · ${seurantaRyhma === "kaikki" ? "kaikki" : NIMET[seurantaRyhma] || seurantaRyhma}`;
   const jaljessa = rivit.flatMap((r) => r.ms).filter(({ s }) => !s.valmis && !s.paattynyt && s.ero < 0).length;
 
   main.innerHTML = `${valilehdet("seuranta")}
@@ -395,7 +435,9 @@ async function seuranta(main) {
         ${i === 0 ? `<td class="n num" rowspan="${Math.max(1, r.ms.length)}">${luku(r.vk4)}</td><td rowspan="${Math.max(1, r.ms.length)}">${r.viim ? pvm(r.viim) : "–"}</td>` : ""}
       </tr>`).join("")).join("")}</tbody></table></div>
       <p class="vihje">Aikataulu = tehdyt lyönnit verrattuna tasaiseen tahtiin mission alusta tähän päivään. 4 vk = kaikki kirjatut lyönnit neljän viikon ajalta.</p>`
-    : `<p class="tyhja">${kaikki.length ? "Tässä ryhmässä ei ole vielä kirjauksia." : "Kukaan ei ole vielä kirjannut lyöntejä."}</p>`}`;
+    : `<p class="tyhja">${kaikki.length ? "Tässä ryhmässä ei ole vielä kirjauksia." : "Kukaan ei ole vielä kirjannut lyöntejä."}</p>`}
+    ${rivit.length ? lyontityypit(ryhmanKirjaukset, ryhmanOtsikko, `${rivit.length} pelaajaa`) + `<p class="vihje">Pelaajan oma jakauma: avaa pelaaja nimestä.</p>` : ""}`;
+  kytkeTyypit(main, ryhmanKirjaukset, ryhmanOtsikko, `${rivit.length} pelaajaa`);
   $$("[data-ryhma]").forEach((b) => (b.onclick = () => {
     seurantaRyhma = b.dataset.ryhma;
     try { localStorage.setItem(RYHMA_AVAIN, seurantaRyhma); } catch { /* ohitetaan */ }

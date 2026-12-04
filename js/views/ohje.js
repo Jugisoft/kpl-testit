@@ -130,7 +130,7 @@ const SIVUT = [
       ["Cooper", "12 min juoksu, kierros 261 m. Syötössä voi kirjoittaa 11+110 (= 11 kierrosta + 110 m). Hapenottokyvyn arvio (ml/kg/min) = (matka − 504,9) ÷ 44,73."],
       ["Parempi kuin %", "Kuinka monta prosenttia vertailuryhmästä pelaaja on ohittanut kauden parhaalla tuloksellaan."],
     ] },
-  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261204-1",
+  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261204-2",
     mita: "KPL:n omat ulkopelin kuviot. Kirjasto tilannekansioittain (0-tilanne, 1-tilanne, 2-tilanne, Takatilanne), variaatiot vapaasti nimettäviä kansion sisällä.",
     kohdat: [
       ["Pikavalinta (puhelin)", "Puhelimella sivun ylälaidassa pomppuvalikot Tilanne ja Variaatio, joista kirjaston kuvion saa auki rullaamatta alas. ‹ › selaa saman tilanteen variaatioita. Koneella kirjasto on vasemmalla, joten valikkoa ei näytetä."],
@@ -252,7 +252,8 @@ const SIVUT = [
       ["Tällä viikolla / missioiden aikana", "Kaikki kirjatut lyönnit maanantaista alkaen / aikaisimman aktiivisen mission alusta."],
       ["Lyönnit viikoittain", "12 viikkoa, kaikki lajit yhteensä. Vie hiiri pylvään päälle nähdäksesi lajit."],
       ["Lyöntilajit", "Pieni 1-raja, Pieni 2-raja, Keskipieni, Ohitus, Rajakova 1-raja, Rajakova 2-raja, Kumura, Saumaveto, Ilmasauma, Viistari/pystäri, Koppi sekä tarvittaessa Muu laji."],
-      ["Seuranta", "Pelaajat, missiot, edistyminen, aikataulu (+/− lyöntiä), lyönnit 4 viikossa ja viimeisin kirjauspäivä. Nimestä aukeaa pelaajan päiväkirja vain luku -tilassa."],
+      ["Seuranta", "Pelaajat, missiot, edistyminen, aikataulu (+/− lyöntiä), lyönnit 4 viikossa ja viimeisin kirjauspäivä. Nimestä aukeaa pelaajan päiväkirja vain luku -tilassa. Alla valitun ryhmän lyöntityypit."],
+      ["Lyöntityypit", "Kooste lyönneistä lajeittain (4.12.2026), vaikka lajille ei olisi missiota: Kovat ja Pienet ja näpyt samalla jaolla kuin missioissa (pienet = Pienet, Näpy, Ohitus, Pieni 1- ja 2-raja; kaikki muu on kovaa). Lajin määrä, osuus kaikista lyönneistä ja palkki. Yleiset Kovat- ja Pienet-kirjaukset näkyvät himmeinä merkinnällä erittelemättä; ”lajeittain eritelty %” kertoo, kuinka suuri osa lyönneistä on kirjattu tarkalla lajilla. Jakso: 4 viikkoa, 12 viikkoa tai kaikki. Pelaajalla oma päiväkirjassa, valmennuksella myös koko ryhmälle Seurannassa."],
     ] },
 ];
 

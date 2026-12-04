@@ -1,6 +1,7 @@
 // Tavoiteseuranta (6.11.2026 Pelaajaseurantana, Jugin toive): valmennukselle yksi sivu ryhmän pelaajien tavoitteista.
 // 12.11.2026 (Jugi): omatoimiset treenit siirretty Viikkokoosteeseen (avattavat rivit), sivu nimetty Tavoiteseurannaksi.
 // #/seuranta, vain valmennus (myös PSU omille ryhmilleen).
+import { haeSivuittain } from "../sivutus.js";
 import { sb, tila, nimi, lataaTulokset } from "../db.js";
 import { $, esc, testiParhaat, muotoile, palkki, pvm } from "../util.js";
 import { tavoiteTila } from "./oma.js";
@@ -40,7 +41,9 @@ export async function nayta(main) {
   const emailit = Object.keys(emailP);
   const [msRes, kirjRes] = emailit.length ? await Promise.all([
     sb.from("lyonti_missiot").select("*").in("omistaja", emailit).eq("arkistoitu", false),
-    sb.from("lyonti_kirjaukset").select("omistaja,laji,pvm,maara").in("omistaja", emailit),
+    // 4.12.2026: sivuittain – PSU:n kirjauksia on yli 1000 (Supabasen raja), jolloin osa jäi pois ja
+    // missioluvut olivat pienempiä kuin pelaajan omassa lyöntipäiväkirjassa (Viljami Lammila, Jugi)
+    haeSivuittain((a, l) => sb.from("lyonti_kirjaukset").select("id,omistaja,laji,pvm,maara").in("omistaja", emailit).order("id").range(a, l)).then((data) => ({ data })),
   ]) : [{ data: [] }, { data: [] }];
   const missiot = (msRes.data || []).map((m) => ({ m, p: tila.pelaaja[emailP[String(m.omistaja).toLowerCase()]], s: laskeMissio(m, kirjRes.data || []) })).filter((x) => x.p)
     .sort((a, b) => nimi(a.p).localeCompare(nimi(b.p), "fi"));

@@ -1,6 +1,7 @@
 // Viikkoni: nuoren urheilijan arki ja kuormitus (1.11.2026). Laskenta: js/kuormaydin.js.
 // Lähteet: ryhmän Nimenhuuto-tapahtumat (taulu tapahtumat; valmentaja korjaa luokittelun, pelaaja merkitsee poissaolon),
 // omatoimiset kirjaukset ohjelmakirjastosta (omat_treenit + treeniohjelmat), lyöntipäiväkirja (rpc kuorma_lyonnit) ja testipäivät.
+import { haeSivuittain } from "./sivutus.js";
 import { sb, tila, SUPABASE_URL } from "./db.js";
 import { $, $$, esc, ilmoita } from "./util.js";
 import { lohko as hmLohko } from "./huomiointi.js";
@@ -31,11 +32,13 @@ export async function haeKuormaRivit(pelaajat, nh, alku, loppu, testipaivat = {}
   const ids = pelaajat.map((p) => p.id);
   const [ohjelmat, omat, poissa, ly, ilmo, ras] = await Promise.all([
     haeOhjelmat(),
-    sb.from("omat_treenit").select("*").in("pelaaja_id", ids).gte("pvm", alku).lte("pvm", loppu).order("pvm"),
+    // 4.12.2026: sivuittain (Supabase palauttaa enintään 1000 riviä/haku)
+    haeSivuittain((a, l) => sb.from("omat_treenit").select("*").in("pelaaja_id", ids).gte("pvm", alku).lte("pvm", loppu).order("pvm").order("id").range(a, l)).then((data) => ({ data }), (error) => ({ data: null, error })),
     sb.from("poissaolot").select("pelaaja_id,uid").in("pelaaja_id", ids),
     sb.rpc("kuorma_lyonnit", { p_alku: alku, p_loppu: loppu }),
     // 6.11.2026: Nimenhuudon IN/OUT (taulu ilmoittautumiset). 12.11.2026: haetussa tapahtumassa (ilmo_haettu) ei IN = OUT
-    sb.from("ilmoittautumiset").select("pelaaja_id,uid,tila").in("pelaaja_id", ids).then((r) => r, () => ({ data: [] })),
+    // 4.12.2026: Juniorien IN/OUT-rivejä on yli 1000 → osa jäi pois (läsnäolo ja IN-määrät väärin). Sivuittain.
+    haeSivuittain((a, l) => sb.from("ilmoittautumiset").select("pelaaja_id,uid,tila").in("pelaaja_id", ids).order("uid").order("nimi").range(a, l)).then((data) => ({ data }), () => ({ data: [] })),
     // 7.11.2026: pelaajan oma rasitusarvio ryhmätreeneille
     sb.from("rasitusarviot").select("pelaaja_id,uid,rpe").in("pelaaja_id", ids).then((r) => r, () => ({ data: [] })),
   ]);

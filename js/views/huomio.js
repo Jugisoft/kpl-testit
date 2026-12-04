@@ -2,6 +2,7 @@
 // listalla liikennevaloin + avautuva pelaajan syväsukellus ja sanallinen analyysi. Laskenta js/huomioydin.js;
 // kuorma ja läsnäolo samalla putkella kuin Viikkokooste (js/kuorma.js, js/kuormaydin.js).
 // Miehet (MSU): ei Nimenhuudon IN/OUT:ia → läsnäolon tilalla oman Treenikeskus-suunnitelman toteutuminen.
+import { haeSivuittain } from "../sivutus.js";
 import { sb, tila, nimi, lataaTulokset } from "../db.js";
 import { $, $$, esc, testiParhaat, muotoile, parannus, pvmLyhyt } from "../util.js";
 import { haeKuormaRivit, haeKalenteri } from "../kuorma.js";
@@ -61,7 +62,9 @@ export async function laskeHuomio(joukkue) {
   const emailit = Object.keys(emailP);
   const [msRes, kirjRes] = emailit.length ? await Promise.all([
     sb.from("lyonti_missiot").select("*").in("omistaja", emailit).eq("arkistoitu", false),
-    sb.from("lyonti_kirjaukset").select("omistaja,laji,pvm,maara").in("omistaja", emailit),
+    // 4.12.2026: sivuittain – PSU:n kirjauksia on yli 1000 (Supabasen raja), jolloin osa jäi pois ja
+    // missioluvut olivat pienempiä kuin pelaajan omassa lyöntipäiväkirjassa (Viljami Lammila, Jugi)
+    haeSivuittain((a, l) => sb.from("lyonti_kirjaukset").select("id,omistaja,laji,pvm,maara").in("omistaja", emailit).order("id").range(a, l)).then((data) => ({ data })),
   ]) : [{ data: [] }, { data: [] }];
   const missiot = {};
   for (const m of msRes.data || []) { const pid = emailP[String(m.omistaja).toLowerCase()]; if (pid) (missiot[pid] ||= []).push({ m, s: laskeMissio(m, kirjRes.data || []) }); }

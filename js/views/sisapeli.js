@@ -37,17 +37,25 @@ function kenttaKuva(oma, sr, vari, kaanna) {
     const r = Math.floor(i / 3), c = i % 3;
     const x0 = RAJAT_X[c], x1 = RAJAT_X[c + 1], y1 = RAJAT_Y[r], y0 = RAJAT_Y[r + 1];
     const s = sr.laatikot[i], pieni = b.n < PIENI_N;
-    // lyhyiden reunalaatikoiden kentälle jäävä osa on pieni kolmio: luvut kentän ulkopuolelle viereen
+    // lyhyiden reunalaatikoiden kentälle jää vain kapea kolmio 20 m:n rajan alla: tiivis merkintä (osuus ja vaihto),
+    // sarjavertailu ja määrä hiirellä tai Ruudukossa
     const ulko = r === 2 && c !== 1;
-    const cx = ulko ? (c === 0 ? -16.5 : 16.5) : (x0 + x1) / 2;
-    const cyy = ulko ? KORKEUS - 9 : r === 2 ? KORKEUS - 10.2 : KORKEUS - (syv(y0) + syv(y1)) / 2;
-    const iso = ulko ? 2.2 : 3;
-    return `<g class="sp-k-laatikko${ulko ? " ulko" : ""}"><title>${esc(LAATIKKO_NIMI(i))}: ${b.n} lyöntiä · osuus ${fi(b.osuus)} % (sarja ${fi(s.osuus)} %) · vaihto ${b.vaihto == null ? "–" : fi(b.vaihto) + " %"} (sarja ${fi(s.vaihto)} %)</title>
-      <rect x="${kx(x0)}" y="${ky(y1)}" width="${x1 - x0}" height="${(syv(y1) - syv(y0)).toFixed(2)}" style="--t:${(0.08 + 0.62 * vari(b)).toFixed(2)}" clip-path="url(#sp-k-clip)"/>
-      <text x="${kx(cx)}" y="${(cyy - 1.5).toFixed(2)}" class="sp-k-iso" style="font-size:${iso}px">${fi(b.osuus)} %</text>
+    const rect = `<rect x="${kx(x0)}" y="${ky(y1)}" width="${x1 - x0}" height="${(syv(y1) - syv(y0)).toFixed(2)}" style="--t:${(0.08 + 0.62 * vari(b)).toFixed(2)}" clip-path="url(#sp-k-clip)"/>`;
+    const otsake = `<title>${esc(LAATIKKO_NIMI(i))}: ${b.n} lyöntiä · osuus ${fi(b.osuus)} % (sarja ${fi(s.osuus)} %) · vaihto ${b.vaihto == null ? "–" : fi(b.vaihto) + " %"} (sarja ${fi(s.vaihto)} %)</title>`;
+    const vTxt = `V ${b.vaihto == null ? "–" : fi(b.vaihto) + " %"}`;
+    if (ulko) {
+      const ux = c === 0 ? -8.6 : 8.9;   // 3-rajan puolella väistetään 1-pesää
+      return `<g class="sp-k-laatikko ulko">${otsake}${rect}
+        <text x="${kx(ux)}" y="${ky(16.6)}" class="sp-k-iso" style="font-size:1.7px">${fi(b.osuus)} %</text>
+        <text x="${kx(ux)}" y="${ky(14.6)}" class="sp-k-v ${pieni ? "" : luokka(b.vaihto, s.vaihto, kaanna)}" style="font-size:1.05px">${vTxt}${pieni ? "*" : ""}</text></g>`;
+    }
+    const cx = (x0 + x1) / 2;
+    const cyy = r === 2 ? KORKEUS - 10.2 : KORKEUS - (syv(y0) + syv(y1)) / 2;
+    return `<g class="sp-k-laatikko">${otsake}${rect}
+      <text x="${kx(cx)}" y="${(cyy - 1.5).toFixed(2)}" class="sp-k-iso" style="font-size:3px">${fi(b.osuus)} %</text>
       <text x="${kx(cx)}" y="${(cyy + 0.9).toFixed(2)}" class="sp-k-pieni">sarja ${fi(s.osuus)}${ero(b.osuus, s.osuus, null)}</text>
-      <text x="${kx(cx)}" y="${(cyy + 3).toFixed(2)}" class="sp-k-v ${pieni ? "" : luokka(b.vaihto, s.vaihto, kaanna)}">V ${b.vaihto == null ? "–" : fi(b.vaihto) + " %"}${pieni ? "*" : ero(b.vaihto, s.vaihto, kaanna)}</text>
-      ${ulko ? `<text x="${kx(cx)}" y="${(cyy + 4.9).toFixed(2)}" class="sp-k-n">lyhyt ${c === 0 ? "3-raja" : "2-raja"}</text>` : r !== 2 ? `<text x="${kx(cx)}" y="${(cyy + 4.9).toFixed(2)}" class="sp-k-n">${b.n} lyöntiä</text>` : ""}</g>`;
+      <text x="${kx(cx)}" y="${(cyy + 3).toFixed(2)}" class="sp-k-v ${pieni ? "" : luokka(b.vaihto, s.vaihto, kaanna)}">${vTxt}${pieni ? "*" : ero(b.vaihto, s.vaihto, kaanna)}</text>
+      ${r !== 2 ? `<text x="${kx(cx)}" y="${(cyy + 4.9).toFixed(2)}" class="sp-k-n">${b.n} lyöntiä</text>` : ""}</g>`;
   }).join("");
   const P = Object.fromEntries(PESAT.map(([x, y, t]) => [t, [x, y]]));
   const polku = (a, b) => `<line x1="${kx(a[0])}" y1="${ky(a[1])}" x2="${kx(b[0])}" y2="${ky(b[1])}" class="sp-k-polku"/>`;
@@ -166,7 +174,7 @@ export async function nayta(main, nako) {
       <section class="paneeli sp-kentta-paneeli">
         <div class="sp-kentta-paa"><h2 class="ko-h2">Laatikot · ${esc(kohde)}</h2><div class="sp-ryhma">${chipit("Kuva", "kuva", [["kentta", "Kenttä"], ["ruudukko", "Ruudukko"]])}${chipit("Laittomat", "laittomat", [["mukana", "Mukana"], ["pois", "Pois"]])}${chipit("Väri", "vari", [["osuus", "Lyöntien osuus"], ["vaihto", "Vaihto-%"]])}</div></div>
         ${S.kuva === "kentta" ? `<div class="sp-kentta-kuva">${kenttaKuva(oma, sr, variF, kaanna)}
-          <ul class="sp-k-selite pieni"><li><b>Iso luku</b> = osuus lyönneistä</li><li><b>sarja</b> = koko sarjan osuus samassa laatikossa (ero prosenttiyksikköinä)</li><li><b>V</b> = vaihto-% laatikon lyönneistä, suluissa ero sarjaan${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin)" : " (vihreä = sarjaa parempi)"}</li><li>Kentän rajat ja pesät miesten kentän mitoin; takakenttä on tiivistetty, jotta kenttä mahtuu ruudulle. Lyhyiden reunalaatikoiden luvut ovat kentän vieressä (laatikosta jää kentälle vain pieni kolmio). Vie hiiri laatikon päälle tai avaa Ruudukko, niin näet kaikki luvut.</li></ul></div>` : `
+          <ul class="sp-k-selite pieni"><li><b>Iso luku</b> = osuus lyönneistä</li><li><b>sarja</b> = koko sarjan osuus samassa laatikossa (ero prosenttiyksikköinä)</li><li><b>V</b> = vaihto-% laatikon lyönneistä, suluissa ero sarjaan${kaanna ? " (vihreä = vastustaja onnistui sarjaa heikommin)" : " (vihreä = sarjaa parempi)"}</li><li>Kentän rajat ja pesät miesten kentän mitoin; takakenttä on tiivistetty, jotta kenttä mahtuu ruudulle. Lyhyiden reunalaatikoiden (etukentän kapea kolmio 20 m:n rajan alla) kohdalla näkyy vain osuus ja vaihto-%. Vie hiiri laatikon päälle tai avaa Ruudukko, niin näet kaikki luvut.</li></ul></div>` : `
         <div class="sp-kentta" role="table" aria-label="Lyönnit laatikoittain">
           <span></span>${SARAKKEET.map((s) => `<span class="sp-sar">${s}</span>`).join("")}
           ${[0, 1, 2].map((r) => `<span class="sp-riv"><b>${RIVIT[r]}</b><small>${RIVI_ALA[r]}</small></span>${[0, 1, 2].map((c) => solu(oma.laatikot[r * 3 + c], r * 3 + c)).join("")}`).join("")}

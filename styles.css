@@ -3403,3 +3403,45 @@ button.linkki:hover { color: var(--red); }
 .ly-tr li small.num { color: var(--ink-3); text-align: right; }
 @media (max-width: 520px) { .ly-tr li { grid-template-columns: minmax(90px, 1fr) 1fr 44px 34px; gap: 6px; font-size: 13px; } }
 
+
+/* Sisäpelin lyönnit (4.12.2026): kenttä 3 × 3 laatikkoon */
+.sp-suodattimet { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 16px; }
+.sp-ryhma { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.sp-ryhma-n { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 600; margin-right: 2px; }
+.sp-ryhma select { padding: 6px 10px; border-radius: var(--radius); background: var(--surface); color: var(--ink); border: 1px solid var(--line); font: inherit; max-width: 230px; }
+.sp-ryhma .chip[disabled] { opacity: .45; cursor: not-allowed; }
+.sp-kpi { margin-top: 16px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.sp-kpi b { font-size: 26px; }
+.sp-kentta-paneeli, .sp-pelaajat { margin-top: 16px; }
+.sp-kentta-paa { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.sp-kentta-paa .ko-h2 { margin: 0; }
+.sp-kentta { display: grid; grid-template-columns: 92px repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 980px; }
+.sp-sar { text-align: center; font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; padding-bottom: 2px; }
+.sp-riv { display: flex; flex-direction: column; justify-content: center; font-size: 13px; }
+.sp-riv small { color: var(--ink-3); font-size: 11px; }
+.sp-laatikko { background: rgba(245,168,0,var(--t)); border: 1px solid rgba(245,168,0,.35); border-radius: 8px; padding: 10px 12px; min-height: 108px; display: flex; flex-direction: column; gap: 4px; }
+.sp-laatikko b { color: var(--ink); }
+.sp-l-osuus b { font-size: 26px; display: block; line-height: 1.1; }
+.sp-laatikko small { color: var(--ink-2); font-size: 12px; }
+.sp-l-vaihto { font-size: 13px; }
+.sp-l-n { font-size: 11px; color: var(--ink-2); margin-top: auto; }
+.sp-pieni { border-style: dashed; }
+.sp-pieni .sp-l-osuus b, .sp-pieni .sp-l-vaihto b { opacity: .65; }
+.sp-koti { grid-column: 3; text-align: center; font-size: 12px; color: var(--ink-3); }
+.sp-ero { font-weight: 600; white-space: nowrap; }
+.sp-ero.hyva { color: var(--green); }
+.sp-ero.heikko { color: var(--red); }
+.sp-taulu tbody tr[data-lyoja] { cursor: pointer; }
+.sp-taulu tbody tr[data-lyoja]:hover, .sp-taulu .sp-valittu { background: rgba(245,168,0,.08); }
+.sp-mini { display: inline-grid; grid-template-columns: repeat(3, 12px); gap: 2px; vertical-align: middle; }
+.sp-mini i { width: 12px; height: 9px; border-radius: 2px; background: rgba(245,168,0,var(--t)); }
+.sp-lahde { margin-top: 10px; }
+@media (max-width: 760px) {
+  .sp-kentta { grid-template-columns: 56px repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .sp-laatikko { padding: 6px; min-height: 92px; }
+  .sp-l-osuus b { font-size: 19px; }
+  .sp-laatikko small { font-size: 10px; }
+  .sp-l-vaihto { font-size: 11px; }
+  .sp-sar { font-size: 10px; }
+  .sp-riv small { display: none; }
+}

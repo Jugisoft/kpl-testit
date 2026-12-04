@@ -3471,3 +3471,5 @@ button.linkki:hover { color: var(--red); }
 .sp-k-m.keski { text-anchor: middle !important; } .sp-k-m.loppu { text-anchor: end !important; }
 .sp-k-selite { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 @media (max-width: 800px) { .sp-kentta-kuva { grid-template-columns: 1fr; } .sp-svg { width: 100%; max-height: none; margin: 0 auto; } }
+.sp-havainnot { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14.5px; color: var(--ink-2); max-width: 95ch; }
+.sp-havainnot b { color: var(--ink); }

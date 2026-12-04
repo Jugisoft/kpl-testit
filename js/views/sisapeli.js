@@ -77,6 +77,28 @@ function kenttaKuva(oma, sr, vari, kaanna) {
   </svg>`;
 }
 
+// Sanallinen analyysi (4.12.2026, Jugi): tärkeimmät havainnot kauden datasta. Laskettu runkosarjasta laittomat
+// mukana; sijat = KPL:n sija 12 joukkueen joukossa (laskettu kaikkien joukkueiden lyönneistä samalla ydinkoodilla).
+// Päivitä, kun kauden data vaihtuu.
+const ANALYYSI = {
+  2026: {
+    oma: [
+      ["Pitkä keski on KPL:n tavaramerkki", "KPL löi sarjan eniten pitkälle keskelle: 25 % lyönneistä (sarja 20 %, 1./12). Takatilanteessa jopa 30 % (1./12). Vaihto sieltä on sarjatasoa (20 %), eli lyönti ei ole erityisen tehokas, mutta sillä pelataan paljon."],
+      ["Pitkät rajoille jäävät vähälle", "Pitkiä 3-rajalle (14 %) ja 2-rajalle (16 %) KPL löi sarjan toiseksi vähiten (11./12). Takatilanteessa pitkä 2-raja oli sarjan vähiten käytetty (15 %, vastustajilla KPL:ää vastaan 25 %). Pitkä 2-raja toi kuitenkin vaihdon 24 %:ssa (4./12)."],
+      ["Keskipitkä keski on selkein kehityskohde", "Keskipitkiä keskelle lyötiin sarjan toiseksi eniten (13 %), mutta vaihto oli vain 17 % (10./12). 0-tilanteessa kentälle pääsy sieltä onnistui 12 %:ssa, sarjan heikoin."],
+      ["2-rajan puoli on vähän käytetty mahdollisuus", "Keskipitkiä 2-rajalle lyötiin vähän (11 %, 10./12), mutta vaihto oli 26 % (3./12). 0-tilanteessa sinne lyötiin sarjan vähiten (14 %), vaikka kentälle pääsy onnistui 31 %:ssa."],
+      ["0-tilanne: pitkät keskelle ja 2-rajalle", "0-tilanteessa kentälle pääsy onnistui 29 %:ssa (4./12). KPL hakee 0-tilanteessa sarjan eniten pitkiä keskelle (24 %) ja 2-rajalle (20 %). Lyhyt keskelle (näpy) käytettiin vähän (11 %, 10./12), vaikka kentälle pääsy onnistui 34 %:ssa (3./12)."],
+      ["Kokonaisuus", "Vaihto 22 % kaikista lyönneistä on sarjan keskitasoa (8./12). Laittomia 19 % (sarja 21 %)."],
+    ],
+    vastaan: [
+      ["Ulkopeli on sarjan kärkeä", "Vastustajat saivat KPL:ää vastaan vaihdon 20 %:ssa lyönneistä, sarjan toiseksi vähiten (2./12). 2-tilanteessa ja takatilanteessa samoin sarjan toiseksi parhaat."],
+      ["Lyhyet keskelle torjutaan parhaiten", "Vastustajien lyhyet keskelle toivat vaihdon vain 21 %:ssa, sarjan paras torjunta (1./12). Myös pitkät keskelle ja 3-rajalle pysäytettiin hyvin (vaihto 18 %, 3./12)."],
+      ["Heikoin kohta: keskipitkä 2-raja", "Vastustajat lyövät KPL:ää vastaan keskipitkiä 2-rajalle enemmän (13 %) kuin KPL itse, ja vaihto tuli 26 %:ssa (10./12). 1-tilanteessa se oli sarjan heikoimmin torjuttu laatikko (12./12)."],
+      ["Takatilanteessa vastustajat hakevat pitkää 2-rajaa", "Takatilanteessa vastustajat löivät KPL:ää vastaan 25 % lyönneistään pitkälle 2-rajalle. Vaihto sieltä pysyi 12 %:ssa, eli ulkopeli kesti, mutta painotus kannattaa tunnistaa."],
+    ],
+  },
+};
+
 const muisti = new Map();
 const hae = (polku) => {
   if (!muisti.has(polku)) muisti.set(polku, fetch(`${LAHDE}/${polku}`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
@@ -171,6 +193,11 @@ export async function nayta(main, nako) {
         <div><b class="num">${fi(tunn.laiton)} %</b><span>laiton · sarja ${fi(srTunn.laiton)} %</span></div>
       </div>
 
+      ${ANALYYSI[S.kausi]?.[S.nako] ? `<section class="paneeli sp-analyysi">
+        <h2 class="ko-h2">Tärkeimmät havainnot · Superpesis ${S.kausi}</h2>
+        <p class="pieni">${S.nako === "oma" ? "KPL:n omat lyönnit" : "Vastustajien lyönnit KPL:ää vastaan"}, runkosarja, laittomat mukana. Sija = KPL:n sija 12 joukkueen joukossa${S.nako === "vastaan" ? " (1. = vastustajat onnistuivat vähiten)" : ""}. Luvut voi tarkistaa alla olevista valinnoista.</p>
+        <ol class="sp-havainnot">${ANALYYSI[S.kausi][S.nako].map(([o, t]) => `<li><b>${esc(o)}.</b> ${esc(t)}</li>`).join("")}</ol>
+      </section>` : ""}
       <section class="paneeli sp-kentta-paneeli">
         <div class="sp-kentta-paa"><h2 class="ko-h2">Laatikot · ${esc(kohde)}</h2><div class="sp-ryhma">${chipit("Kuva", "kuva", [["kentta", "Kenttä"], ["ruudukko", "Ruudukko"]])}${chipit("Laittomat", "laittomat", [["mukana", "Mukana"], ["pois", "Pois"]])}${chipit("Väri", "vari", [["osuus", "Lyöntien osuus"], ["vaihto", "Vaihto-%"]])}</div></div>
         ${S.kuva === "kentta" ? `<div class="sp-kentta-kuva">${kenttaKuva(oma, sr, variF, kaanna)}

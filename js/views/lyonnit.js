@@ -42,6 +42,10 @@ let aikaTapa = "pv";   // "pv" = yksi päivä, "jakso" = ajanjakso (kirjataan ja
 let maara = 0;
 
 // Mission tila: tehty, odotettu tähän päivään mennessä, tahti
+// 4.12.2026 (Jugi): harjoituskauden kokonaismäärä lasketaan tästä päivästä, 4 viikkoa erikseen
+export const KAUSI_ALKU = "2026-10-01";
+const KAUSI_TXT = "1.10. alkaen";
+
 export function laske(m, kirjaukset) {
   const t = tanaan();
   const omat = kirjaukset.filter((k) => k.omistaja === m.omistaja && kuuluuMissioon(m.laji, k.laji) && k.pvm >= m.alku && k.pvm <= m.loppu);
@@ -228,7 +232,8 @@ async function paivakirja(main, email, muokattava) {
   if (!valittuLaji || !lajit.some((l) => sama(l, valittuLaji))) valittuLaji = aktiiviset[0]?.laji || null;
   const t = tanaan(), vk = maanantai(t);
   const tamaVk = kirjaukset.filter((k) => k.pvm >= vk).reduce((s, k) => s + k.maara, 0);
-  const kausi = kirjaukset.filter((k) => k.pvm >= (aktiiviset.map((m) => m.alku).sort()[0] || lisaaPv(t, -180))).reduce((s, k) => s + k.maara, 0);
+  const kausi = kirjaukset.filter((k) => k.pvm >= KAUSI_ALKU).reduce((s, k) => s + k.maara, 0);
+  const vk4yht = kirjaukset.filter((k) => k.pvm > lisaaPv(t, -28)).reduce((s, k) => s + k.maara, 0);
   const nimi = muokattava ? "" : kirjoittajanNimi(email) || email;
 
   main.innerHTML = `
@@ -236,7 +241,7 @@ async function paivakirja(main, email, muokattava) {
     <div class="ly-otsikko"><div>
       <h1>${muokattava ? "Lyöntipäiväkirja" : esc(nimi)}</h1>
       <p class="ingressi">${muokattava ? "Oma lyöntisi: kirjaa laji ja määrä, lyöt sitten yhteisissä treeneissä tai omalla ajalla. Missio näyttää, missä mennään." : `Lyöntipäiväkirja · vain luku${tila.valmennus ? ` · <a href="#/lyonnit/seuranta">takaisin seurantaan</a>` : ""}`}</p></div>
-      <div class="ly-yht"><div><span class="num">${luku(tamaVk)}</span><small>tällä viikolla</small></div><div><span class="num">${luku(kausi)}</span><small>${aktiiviset.length ? "missioiden aikana" : "puolen vuoden aikana"}</small></div></div>
+      <div class="ly-yht"><div><span class="num">${luku(tamaVk)}</span><small>tällä viikolla</small></div><div><span class="num">${luku(vk4yht)}</span><small>4 viikkoa</small></div><div><span class="num">${luku(kausi)}</span><small>${KAUSI_TXT}</small></div></div>
     </div>
 
     ${muokattava ? `<form id="ly-kirjaus" class="paneeli ly-kirjaus">
@@ -409,7 +414,7 @@ async function seuranta(main) {
   const rivit = henkilot.map((e) => {
     const omat = kirjaukset.filter((k) => k.omistaja === e);
     const ms = missiot.filter((m) => m.omistaja === e && !m.arkistoitu).map((m) => ({ m, s: laske(m, kirjaukset) }));
-    return { e, nimi: kirjoittajanNimi(e) || e.split("@")[0], ms, vk4: omat.filter((k) => k.pvm > raja4).reduce((s, k) => s + k.maara, 0), viim: omat[0]?.pvm };
+    return { e, nimi: kirjoittajanNimi(e) || e.split("@")[0], ms, vk4: omat.filter((k) => k.pvm > raja4).reduce((s, k) => s + k.maara, 0), kausi: omat.filter((k) => k.pvm >= KAUSI_ALKU).reduce((s, k) => s + k.maara, 0), viim: omat[0]?.pvm };
   }).sort((a, b) => a.nimi.localeCompare(b.nimi, "fi"));
   // 4.12.2026: lyöntityypit koko valitulle ryhmälle
   const valitut = new Set(henkilot);
@@ -425,16 +430,17 @@ async function seuranta(main) {
       <div class="kpi"><div class="otsikko">Kirjaajia</div><div class="arvo">${rivit.length}</div></div>
       <div class="kpi"><div class="otsikko">Aktiivisia missioita</div><div class="arvo">${rivit.reduce((s, r) => s + r.ms.length, 0)}</div><div class="ala">${jaljessa ? `${jaljessa} jäljessä aikataulusta` : "kaikki aikataulussa"}</div></div>
       <div class="kpi"><div class="otsikko">Lyönnit, 4 viikkoa</div><div class="arvo">${luku(rivit.reduce((s, r) => s + r.vk4, 0))}</div></div>
+      <div class="kpi"><div class="otsikko">Lyönnit, ${KAUSI_TXT}</div><div class="arvo">${luku(rivit.reduce((s, r) => s + r.kausi, 0))}</div></div>
     </div>
-    ${rivit.length ? `<div class="taulu-wrap"><table class="ly-seuranta"><thead><tr><th>Pelaaja</th><th>Missio</th><th style="min-width:200px">Edistyminen</th><th>Aikataulu</th><th class="n">4 vk</th><th>Viimeisin</th></tr></thead><tbody>
+    ${rivit.length ? `<div class="taulu-wrap"><table class="ly-seuranta"><thead><tr><th>Pelaaja</th><th>Missio</th><th style="min-width:200px">Edistyminen</th><th>Aikataulu</th><th class="n">4 vk</th><th class="n">${KAUSI_TXT}</th><th>Viimeisin</th></tr></thead><tbody>
       ${rivit.map((r) => (r.ms.length ? r.ms : [null]).map((x, i) => `<tr>
         ${i === 0 ? `<td rowspan="${Math.max(1, r.ms.length)}"><a href="#/lyonnit/p/${encodeURIComponent(r.e)}">${esc(r.nimi)}</a></td>` : ""}
         <td>${x ? esc(x.m.nimi || `${luku(x.m.tavoite)} × ${x.m.laji}`) + `<div class="pieni">${esc(x.m.laji)} · päättyy ${pvm(x.m.loppu)}</div>` : `<span class="pieni">ei missiota</span>`}</td>
         <td>${x ? `<span class="num">${luku(x.s.tehty)} / ${luku(x.m.tavoite)}</span> <span class="pieni">${Math.floor(x.s.pct)} %</span>${palkki(x.s.pct)}` : ""}</td>
         <td>${x ? (x.s.valmis ? `<span class="ly-tila hyva">valmis</span>` : x.s.ero >= 0 ? `<span class="ly-tila hyva">+${luku(x.s.ero)}</span>` : `<span class="ly-tila heikko">−${luku(-x.s.ero)}</span>`) : ""}</td>
-        ${i === 0 ? `<td class="n num" rowspan="${Math.max(1, r.ms.length)}">${luku(r.vk4)}</td><td rowspan="${Math.max(1, r.ms.length)}">${r.viim ? pvm(r.viim) : "–"}</td>` : ""}
+        ${i === 0 ? `<td class="n num" rowspan="${Math.max(1, r.ms.length)}">${luku(r.vk4)}</td><td class="n num" rowspan="${Math.max(1, r.ms.length)}">${luku(r.kausi)}</td><td rowspan="${Math.max(1, r.ms.length)}">${r.viim ? pvm(r.viim) : "–"}</td>` : ""}
       </tr>`).join("")).join("")}</tbody></table></div>
-      <p class="vihje">Aikataulu = tehdyt lyönnit verrattuna tasaiseen tahtiin mission alusta tähän päivään. 4 vk = kaikki kirjatut lyönnit neljän viikon ajalta.</p>`
+      <p class="vihje">Aikataulu = tehdyt lyönnit verrattuna tasaiseen tahtiin mission alusta tähän päivään. 4 vk = kaikki kirjatut lyönnit neljän viikon ajalta. ${KAUSI_TXT} = kaikki kirjatut lyönnit 1.10.2026 lähtien, lajista ja missiosta riippumatta. Missioluku sisältää vain mission lajin lyönnit mission ajalta.</p>`
     : `<p class="tyhja">${kaikki.length ? "Tässä ryhmässä ei ole vielä kirjauksia." : "Kukaan ei ole vielä kirjannut lyöntejä."}</p>`}
     ${rivit.length ? lyontityypit(ryhmanKirjaukset, ryhmanOtsikko, `${rivit.length} pelaajaa`) + `<p class="vihje">Pelaajan oma jakauma: avaa pelaaja nimestä.</p>` : ""}`;
   kytkeTyypit(main, ryhmanKirjaukset, ryhmanOtsikko, `${rivit.length} pelaajaa`);

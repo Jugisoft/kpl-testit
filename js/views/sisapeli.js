@@ -190,6 +190,22 @@ export async function nayta(main, nako) {
         <a class="chip" href="#/sisapeli/oma" aria-pressed="${S.nako === "oma"}">KPL:n sisäpeli</a>
         <a class="chip" href="#/sisapeli/vastaan" aria-pressed="${S.nako === "vastaan"}">Vastustajat KPL:ää vastaan</a></nav>
       <section class="paneeli sp-suodattimet">
+        ${(() => {
+          // 4.12.2026 (Juuso, Jugi): päällä olevat rajaukset näkyviin, ettei edellinen valinta (esim. vastustaja) jää huomaamatta
+          const KT = { 0: "0-tilanne", 1: "1-tilanne", 2: "2-tilanne", T: "Takatilanne" };
+          const valit = [
+            S.vaihe !== "r" && ["vaihe", "Kaikki ottelut"],
+            S.kansio != null && ["kansio", KT[S.kansio]],
+            S.palot != null && ["palot", `${S.palot} paloa`],
+            S.lyonti != null && ["lyonti", `${S.lyonti}. lyönti`],
+            S.lyoja != null && ["lyoja", nimi(S.lyoja)],
+            S.vastustaja && ["vastustaja", `${S.nako === "oma" ? "vs " : ""}${S.vastustaja}`],
+            S.laittomat === "pois" && ["laittomat", "Laittomat pois"],
+          ].filter(Boolean);
+          return `<div class="sp-aktiiviset"><span class="sp-ryhma-n">Rajaukset</span>${valit.length
+            ? valit.map(([k, t]) => `<button type="button" class="chip sp-poista" data-poista="${k}" title="Poista rajaus">${esc(t)} ×</button>`).join("") + `<button type="button" class="sp-tyhjenna" data-poista="kaikki">Tyhjennä valinnat</button>`
+            : `<span class="pieni">Ei rajauksia: runkosarja, kaikki tilanteet ja lyönnit, koko ${S.nako === "oma" ? "joukkue" : "vastustajajoukko"}.</span>`}</div>`;
+        })()}
         ${chipit("Sarja", "kausi", [...saatavilla.map((k) => [k, `Superpesis ${k}`]), ["talvi", "Talvisuper 2027", "Tulossa: Talvisuperin lyönnit tulevat, kun ottelut alkavat (KPL 9.1.2027)"]])}
         ${chipit("Ottelut", "vaihe", [["r", "Runkosarja"], ["k", "Kaikki"]])}
         ${chipit("Tilanne", "kansio", [[null, "Kaikki"], ["0", "0-tilanne"], ["1", "1-tilanne"], ["2", "2-tilanne"], ["T", "Takatilanne"]])}
@@ -241,6 +257,11 @@ export async function nayta(main, nako) {
       <p class="pieni sp-lahde">Lähde: pesistulokset.fi:n ottelutapahtumat, Superpesis 2026 (tilannekuva 4.12.2026). Lyönnin kohta kenttäkuvasta metreiksi: sivurajat ±42 m, kotipesä 0 m. Merkatut ja merkkaamattomat lyönnit tulevat näkymään, kun E-pesiksen data saadaan.</p>`;
 
     const oh = $(".sp-ohje", main); if (oh) oh.ontoggle = () => { S.ohjeAuki = oh.open; };
+    const OLETUS = { vaihe: "r", kansio: null, palot: null, lyonti: null, lyoja: null, vastustaja: null, laittomat: "mukana" };
+    $$("[data-poista]", main).forEach((b) => (b.onclick = () => {
+      if (b.dataset.poista === "kaikki") Object.assign(S, OLETUS); else S[b.dataset.poista] = OLETUS[b.dataset.poista];
+      piirra();
+    }));
     $$("[data-s]", main).forEach((b) => (b.onclick = () => {
       const k = b.dataset.s, v = b.dataset.v;
       if (k === "kausi") { if (v === "talvi") return; S.kausi = +v; nayta(main, S.nako); return; }

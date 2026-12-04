@@ -3450,15 +3450,18 @@ button.linkki:hover { color: var(--red); }
 .sp-ohje summary { cursor: pointer; font-weight: 700; }
 .sp-ohje ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); max-width: 90ch; }
 .sp-ohje b { color: var(--ink); }
-.sp-kentta-kuva { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 20px; align-items: start; }
-.sp-svg { width: 100%; height: auto; display: block; font-family: var(--num); }
+.sp-kentta-kuva { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; }
+.sp-svg { width: 400px; max-width: 100%; height: auto; max-height: 72vh; display: block; font-family: var(--num); }
+.sp-k-polku { stroke: rgba(255,255,255,.25); stroke-width: .2; stroke-dasharray: .8 .6; }
+.sp-k-kotipesa { fill: none; stroke: #fff; stroke-width: .3; }
+.sp-k-laatikko.ulko text { opacity: .9; }
 .sp-k-pohja { fill: #1d2a1c; }
 .sp-k-laatikko rect { fill: rgba(245,168,0,var(--t)); }
 .sp-k-laatikko:hover rect { stroke: var(--ink); stroke-width: .25; }
 .sp-k-raja { stroke: rgba(255,255,255,.55); stroke-width: .18; }
 .sp-k-reuna { fill: none; stroke: #fff; stroke-width: .35; }
 .sp-k-koti { fill: #fff; }
-.sp-k-pesa rect { fill: #fff; } .sp-k-pesa text { font-size: 1.3px; text-anchor: middle; fill: #111; font-weight: 700; }
+.sp-k-pesa circle { fill: #fff; } .sp-k-pesa text { font-size: 1.4px; text-anchor: middle; fill: #111; font-weight: 700; }
 .sp-svg text { text-anchor: middle; fill: var(--ink); }
 .sp-k-iso { font-weight: 700; }
 .sp-k-pieni, .sp-k-n { font-size: 1.25px; fill: var(--ink-2) !important; }
@@ -3467,4 +3470,4 @@ button.linkki:hover { color: var(--red); }
 .sp-k-m { font-size: 1.3px; fill: var(--ink-3) !important; text-anchor: start !important; }
 .sp-k-m.keski { text-anchor: middle !important; } .sp-k-m.loppu { text-anchor: end !important; }
 .sp-k-selite { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
-@media (max-width: 800px) { .sp-kentta-kuva { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .sp-kentta-kuva { grid-template-columns: 1fr; } .sp-svg { width: 100%; max-height: none; margin: 0 auto; } }

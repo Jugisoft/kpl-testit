@@ -82,7 +82,7 @@ export async function nayta(main, ryhma, luokka, testi) {
     <div class="jtt-paa">
       <div><span class="jtt-yla" id="tst-yla">Testit</span><h1>Testit</h1>
         <p class="ingressi">Valitse ryhmä, testiluokka ja testi. Klikkaa pelaajan sijaa korostaaksesi hänet kaaviossa.</p></div>
-      <div class="rivi">${tila.juniori ? "" : `<a class="btn ensisij" href="#/kerrat">Syötä tuloksia</a>`}<a class="btn" href="#/pelaajat">Pelaajakortit</a></div>
+      <div class="rivi">${tila.ohjaaja ? `<a class="btn ensisij" href="#/kerrat">Syötä tuloksia</a>` : ""}<a class="btn" href="#/pelaajat">Pelaajakortit</a></div>
     </div>
     <div class="jtt-ohjaimet tst-ylaohjaimet">
       <div class="jtt-segmentti" role="radiogroup" aria-label="Ryhmä">${RYHMAT.filter(([k]) => !sallitut || sallitut.includes(k)).map(([k, n]) => `<button role="radio" data-ryhma="${k}" aria-checked="${k === S.ryhma}">${n}</button>`).join("")}</div>

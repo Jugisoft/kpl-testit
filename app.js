@@ -128,7 +128,7 @@ const RYHMAT = [
       ["Muistio", "#/muistio/KPL/yleiskuva", (p) => /^\/(muistio|huomio)/.test(p)],
       ["Sisäpelin lyönnit", "#/sisapeli", (p) => /^\/sisapeli/.test(p)]]],
     ["Vastustajat", "#/muistio/vastustajat", "vastustajat", onVastustaja],
-    ["Pelikirja", "pelikirja.html?v=20261204-17", "pelikirja", () => false],
+    ["Pelikirja", "pelikirja.html?v=20261215-1", "pelikirja", () => false],
   ]],
   ["Analyysi", [
     ["Analyysi", "#/analyysi", "analyysi", (p) => p === "/analyysi"],
@@ -363,6 +363,8 @@ async function reititä() {
   if (tila.tarkkailija && !TARKKAILIJA_SALLITTU(polku)) { location.replace(`#/muistio/${tila.tarkkailijaJoukkue}/yleiskuva`); return; }
   // 14.11.2026: miesten pelaajan etusivu = oma Keskus (valmennuksen etusivu Keskus-linkistä alapalkissa ja valikossa)
   if (tila.spPelaaja && !tila.valmennus && r.nakyma === etusivu && !sessionStorage.getItem("kpl-etusivu-ohitettu")) { sessionStorage.setItem("kpl-etusivu-ohitettu", "1"); location.replace("#/oma"); return; }
+  // 15.12.2026 (Jugi): tulosten syöttö vain valmennukselle ja ylläpidolle, muut ohjataan testikerran tuloksiin
+  if (r.nakyma === syotto && !tila.ohjaaja) { location.replace(`#/kerta/${parametrit[0]}`); return; }
   // toisen pelaajan oma Keskus vain valmentajille
   if (r.osio === "kooste" && !tila.ohjaaja) { location.replace("#/oma"); return; }
   if (r.osio === "oma" && parametrit[0] && !tila.ohjaaja && parametrit[0] !== tila.omaPelaaja) { location.replace("#/oma"); return; }

@@ -162,7 +162,7 @@ function naytaRyhma(main) {
     <div class="jtt-paa">
       <div><span class="jtt-yla">Testit · nopeus ja kestävyys</span><h1>Juoksutestit</h1>
         <p class="ingressi">Kehitys, ikäluokat ja vertailu miehiin samassa paikassa. Valitse testi ja ryhmä; klikkaa pelaajan sijaa korostaaksesi hänet kaavioissa.</p></div>
-      <div class="rivi"><a class="btn" href="#/juoksu/pelaaja">Pelaajan juoksuprofiili</a><a class="btn ensisij" href="#/kerrat">Syötä tuloksia</a></div>
+      <div class="rivi"><a class="btn" href="#/juoksu/pelaaja">Pelaajan juoksuprofiili</a>${tila.ohjaaja ? `<a class="btn ensisij" href="#/kerrat">Syötä tuloksia</a>` : ""}</div>
     </div>
     <div class="jtt-testit" role="tablist" aria-label="Testi" id="jtt-testit"></div>
     <div class="jtt-ohjaimet" id="jtt-ohjaimet"></div>
@@ -237,7 +237,7 @@ function tyhjaTila(fam) {
   const sp = S.ryhma === "superpesis";
   return `<div class="paneeli jtt-tyhja"><h2>${sp ? "Superpesis-ryhmän juoksutestit puuttuvat vielä" : "Ei tuloksia"}</h2>
     <p class="pieni">${sp ? `Kun miesten ${{ "30m": "30 m juoksut", nok: "nopeuskestävyystestit", cooper: "Cooper-tulokset" }[fam]} on syötetty testikerralle, tulokset, kehitys ja vertailu junioreihin näkyvät tässä automaattisesti.` : "Valitulla ryhmällä ei ole tämän testin tuloksia."}</p>
-    <div class="rivi"><a class="btn ensisij" href="#/kerrat">Luo testikerta</a>${sp ? `<button class="btn" data-ryhma2="kaikki">Näytä kaikki testatut</button>` : ""}</div></div>`;
+    <div class="rivi">${tila.ohjaaja ? `<a class="btn ensisij" href="#/kerrat">Luo testikerta</a>` : ""}${sp ? `<button class="btn" data-ryhma2="kaikki">Näytä kaikki testatut</button>` : ""}</div></div>`;
 }
 
 // ---------- runko: KPI, tulostaulu, kaikki samalla janalla, testikohtainen analyysi, kehitys

@@ -18,7 +18,7 @@ export async function nayta(main, id) {
 
   main.innerHTML = `
     <div class="rivi vali"><div><h1>${esc(k.nimi || "Testikerta")}</h1><div class="pieni">${pvm(k.pvm)}${k.piikit ? " · piikkiajat" : ""}</div></div>
-      <div class="rivi"><a class="btn" href="#/syota/${id}">Syötä tuloksia</a><button class="btn" id="csv">Lataa CSV</button></div></div>
+      <div class="rivi">${tila.ohjaaja ? `<a class="btn" href="#/syota/${id}">Syötä tuloksia</a>` : ""}<button class="btn" id="csv">Lataa CSV</button></div></div>
     <div class="testivalitsin" style="margin-top:18px">${testit.map((t) => `<button class="chip" data-t="${t}" aria-pressed="${t === valittu}">${esc(tila.testi[t].nimi)}</button>`).join("") || '<p class="tyhja">Ei vielä tuloksia.</p>'}</div>
     <div id="raportti"></div>`;
   $$(".chip[data-t]").forEach((b) => (b.onclick = () => { valittu = b.dataset.t; $$(".chip[data-t]").forEach((x) => x.setAttribute("aria-pressed", x === b)); piirraTesti(); }));

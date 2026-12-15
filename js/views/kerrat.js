@@ -20,7 +20,7 @@ export async function nayta(main) {
   const kaudet = [...new Set(tila.kerrat.map((k) => kausi(k.pvm)))];
 
   main.innerHTML = `
-    <div class="rivi vali"><h1>Testikerrat</h1><button class="btn ensisij" id="uusi-nappi">Uusi testikerta</button></div>
+    <div class="rivi vali"><h1>Testikerrat</h1>${tila.ohjaaja ? `<button class="btn ensisij" id="uusi-nappi">Uusi testikerta</button>` : ""}</div>
     <div id="uusi"></div>
     ${kaudet.map((ka) => `
       <h2>Talvi ${ka}</h2>
@@ -31,13 +31,14 @@ export async function nayta(main) {
           <td>${esc(k.nimi || "")}${k.piikit ? ' <span class="merkki harmaa">piikkiajat</span>' : ""}</td>
           <td class="pieni" style="white-space:normal;max-width:340px">${k.testit.filter((t) => tila.testi[t]).map((t) => esc(tila.testi[t].nimi)).join(", ")}</td>
           <td class="n">${lkm[k.id] || 0}</td>
-          <td class="n"><a class="btn" href="#/syota/${k.id}">Syötä</a> <a class="btn" href="#/kerta/${k.id}">Tulokset</a>${voiPoistaa(k) ? ` <button class="btn vaara" data-poista="${k.id}">Poista</button>` : ""}</td></tr>`).join("")}</tbody>
+          <td class="n">${tila.ohjaaja ? `<a class="btn" href="#/syota/${k.id}">Syötä</a> ` : ""}<a class="btn" href="#/kerta/${k.id}">Tulokset</a>${voiPoistaa(k) ? ` <button class="btn vaara" data-poista="${k.id}">Poista</button>` : ""}</td></tr>`).join("")}</tbody>
       </table></div>`).join("") || `<p class="tyhja">Ei vielä testikertoja.</p>`}`;
-  $("#uusi-nappi").onclick = () => uusiLomake($("#uusi"));
+  $("#uusi-nappi")?.addEventListener("click", () => uusiLomake($("#uusi")));
   $$("[data-poista]").forEach((b) => (b.onclick = () => poistaKerta(b, b.dataset.poista, () => nayta(main))));
 }
 
-export const voiPoistaa = (k) => tila.admin || (tila.istunto && k.luoja === tila.istunto.user.email.toLowerCase());
+// 15.12.2026 (Jugi): testituloksia syöttää ja poistaa vain valmennus ja ylläpito (sama rajaus tietokannassa, RLS)
+export const voiPoistaa = (k) => tila.admin || (tila.ohjaaja && tila.istunto && k.luoja === tila.istunto.user.email.toLowerCase());
 
 // Kaksivaiheinen poisto: ensimmäinen painallus kertoo mitä poistuu, toinen poistaa.
 export async function poistaKerta(nappi, id, valmis) {

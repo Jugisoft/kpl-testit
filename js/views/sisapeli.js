@@ -2,16 +2,15 @@
 // Näkyy valmennukselle ja pelaajille (Jugi 4.12.2026); juniori- ja PSU-tunnuksilta rajattu app.js:n sallituilla poluilla.
 // Kenttä 3 × 3 laatikkoon: mihin KPL:n lyönnit kohdistuivat, tuliko vaihto ja miten jakauma eroaa sarjasta;
 // pelaajittain laatikot. Toinen näkymä: vastustajien lyönnit KPL:ää vastaan (miten vaihdot on tehty KPL:ää vastaan).
-// Data: Keskuksen oma kopio data/sisapeli/lyonnit_<kausi>/joukkueet/KPL.json ja sarja.json (4.12.2026, Jugi: YDIN ei
-// tarvitse tätä vielä). Tiedostot tuotetaan YDIN 2027 -koodilla (ydin/lyonnit.py, kokoa_joukkueet + sarjan_laatikot)
+// Data: taulu analyysit, avaimet sisapeli_<kausi>_kpl ja sisapeli_<kausi>_sarja (15.12.2026, Jugi: lyöntidataa ei julkaista
+// Keskuksen ulkopuolelle, joten EI tiedostoina tähän julkiseen repoon). Data tuotetaan YDIN 2027 -koodilla (ydin/lyonnit.py, kokoa_joukkueet + sarjan_laatikot)
 // pesistulokset.fi:n ottelutapahtumista ja kopioidaan tänne. Laskenta js/sisapeliydin.js.
 // Talvisuper omana sarjanaan, kun sen ottelut alkavat (KPL 9.1.2027).
 // Myöhemmin: E-pesiksen merkatut / merkkaamattomat lyönnit samaan näkymään, kun data saadaan.
+import { sb } from "../db.js";
 import { $, $$, esc } from "../util.js";
 import { purku, suodata, ruudukko, sarjanRuudukko, ryhmittain, puolileveys, keskiRaja } from "../sisapeliydin.js";
 
-const LAHDE = "./data/sisapeli";
-const JOUKKUE = "KPL";
 const KAUDET = [2027, 2026];   // Superpesis; lisää uusi kausi alkuun
 const RIVIT = ["Pitkä", "Keskipitkä", "Lyhyt"], RIVI_ALA = ["yli 50 m", "20–50 m", "alle 20 m"];
 const SARAKKEET = ["3-rajan puoli", "Keski", "2-rajan puoli"];
@@ -118,9 +117,11 @@ const ANALYYSI = {
 };
 
 const muisti = new Map();
-const hae = (polku) => {
-  if (!muisti.has(polku)) muisti.set(polku, fetch(`${LAHDE}/${polku}`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
-  return muisti.get(polku);
+const hae = async (avain) => {
+  if (muisti.has(avain)) return muisti.get(avain);
+  const { data } = await sb.from("analyysit").select("data").eq("avain", avain).maybeSingle();
+  if (data?.data) muisti.set(avain, data.data);   // epäonnistunutta hakua ei jätetä muistiin
+  return data?.data || null;
 };
 
 const S = { kuva: "kentta", nako: "oma", kausi: null, vaihe: "r", kansio: null, palot: null, lyonti: null, lyoja: null, vastustaja: null, vari: "osuus", ryhma: "lyojat", laittomat: "mukana" };
@@ -140,10 +141,10 @@ export async function nayta(main, nako) {
   S.nako = nako === "vastaan" ? "vastaan" : "oma";
   main.innerHTML = `<p class="lataa">Ladataan lyöntejä…</p>`;
   const saatavilla = [];
-  for (const k of KAUDET) { const d = await hae(`lyonnit_${k}/joukkueet/${JOUKKUE}.json`); if (d) saatavilla.push(k); }
+  for (const k of KAUDET) { const d = await hae(`sisapeli_${k}_kpl`); if (d) saatavilla.push(k); }
   if (!saatavilla.length) { main.innerHTML = `<h1>Sisäpelin lyönnit</h1><p class="tyhja">Lyöntidataa ei saatu ladattua.</p>`; return; }
   if (!saatavilla.includes(S.kausi)) S.kausi = saatavilla[0];
-  const [D, sarja] = await Promise.all([hae(`lyonnit_${S.kausi}/joukkueet/${JOUKKUE}.json`), hae(`lyonnit_${S.kausi}/sarja.json`)]);
+  const [D, sarja] = await Promise.all([hae(`sisapeli_${S.kausi}_kpl`), hae(`sisapeli_${S.kausi}_sarja`)]);
   const rivit = (S.nako === "oma" ? D.omat : D.vastaan).map(purku);
   const nimi = (id) => D.nimet[String(id)] || `#${id}`;
 

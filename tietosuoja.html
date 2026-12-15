@@ -17,37 +17,41 @@
 
 <h2>Mitä tietoja käsitellään</h2>
 <p><strong>Pelaajista:</strong> nimi, syntymävuosi ja siitä laskettu ikä, joukkue tai ryhmä, harjoitteluryhmä (esim. haastajaryhmä), testitulokset ja testipäivät, pesistulokset.fi-pelaajatunnus sekä sieltä julkisesti saatavilla olevat pelitilastot ja pelaajakuva.</p>
-<p><strong>Pelaajan omat kirjaukset</strong> (pelaajalla on oma tunnus): omatoimiset treenit (laji, kesto, määrät, matka ja vapaaehtoinen oma rasitusarvio 1–10), lyöntipäiväkirja ja lyöntimissiot, tavoitteet sekä Olin poissa -merkinnät.</p>
+<p><strong>Pelaajan omat kirjaukset</strong> (pelaajalla on oma tunnus): omatoimiset treenit (laji, kesto, määrät, matka ja vapaaehtoinen oma rasitusarvio 1–10), lyöntipäiväkirja ja lyöntimissiot, tavoitteet, Olin poissa -merkinnät, omat treeniohjelmat ja niiden tiedostot, treenimuistiinpanot sekä vapaaehtoiset sairauspäivämerkinnät.</p>
 <p><strong>Ryhmän harjoitukset:</strong> Nimenhuudon tai valmennuksen kalenterin tapahtumat sekä pelaajan IN/OUT-ilmoittautumiset. Näistä ja omista kirjauksista lasketaan harjoitusmäärät, osallistumisprosentti ja kuorma-arvio (treenityypin tyypillinen rasitus × minuutit).</p>
-<p><strong>Valmentajista ja muista käyttäjistä:</strong> sähköpostiosoite, nimi ja käyttöoikeusryhmä. Google-kirjautumisessa palvelu saa Googlelta vain sähköpostiosoitteen ja nimen.</p>
-<p><strong>Valmennuksen muistiinpanoista:</strong> muistiinpanot, kommentit ja liitteet sekä kirjoittajan sähköpostiosoite. Muistiinpanot voivat koskea pelaamista. Keskukseen ei kirjata terveystietoja (esim. sairauksia tai vammoja) eikä muita arkaluonteisia tietoja.</p>
+<p><strong>Valmentajista ja muista käyttäjistä:</strong> sähköpostiosoite, nimi ja käyttöoikeusryhmä sekä Keskuksessa lähetetyt viestit ja niiden lukukuittaukset. Google-kirjautumisessa palvelu saa Googlelta vain sähköpostiosoitteen ja nimen.</p>
+<p><strong>Valmennuksen muistiinpanoista:</strong> muistiinpanot, kommentit ja liitteet sekä kirjoittajan sähköpostiosoite. Muistiinpanot voivat koskea pelaamista. Muistiinpanoihin ei kirjata terveystietoja (esim. sairauksia tai vammoja) eikä muita arkaluonteisia tietoja. Ainoa poikkeus Keskuksessa on sairauspäivä, jonka pelaaja voi halutessaan merkitä itse.</p>
 
 <h2>Käyttötarkoitus</h2>
 <p>Tietoja käytetään pelaajien kehityksen ja harjoittelun seurantaan, harjoittelun suunnitteluun sekä valmennuksen ottelu- ja vastustajavalmisteluun. Tietoja ei luovuteta eteenpäin eikä käytetä markkinointiin.</p>
 
 <h2>Kuka näkee tiedot</h2>
 <ul>
-<li>Pelaaja näkee omat kirjauksensa, tavoitteensa ja testinsä. Muut pelaajat eivät näe niitä.</li>
-<li>Oman alueen valmennus näkee alueensa pelaajien tiedot: miesten Superpesis-joukkueen valmennus miesten pelaajat, PSU-valmennus junioreiden tiedot. PSU-valmennus ja juniorit eivät näe miesten joukkueen tietoja.</li>
-<li>Juniorit näkevät junioreiden testitulokset ja vertailut.</li>
-<li>Valmennukselle lähetetään sunnuntaisin sähköpostilla viikkokooste ryhmän harjoittelusta ja osallistumisesta.</li>
+<li>Pelaajan omat treenikirjaukset, treeniohjelmat, tavoitteet ja sairauspäivät näkevät pelaaja itse ja valmennus. Muut pelaajat eivät näe niitä.</li>
+<li>Pelaajan omat treenimuistiinpanot näkyvät Keskuksessa vain pelaajalle itselleen.</li>
+<li>Testitulokset nimineen näkevät valmennus ja oman alueen pelaajat: miespelaajat miesten tulokset ja juniorit junioreiden tulokset. Molempiin ryhmiin kuuluva pelaaja näkee molemmat.</li>
+<li>Testituloksia ja pelaajien perustietoja muokkaavat vain valmennus ja ylläpito.</li>
+<li>Master-valmennus ja ylläpitäjä näkevät sekä miesten että junioreiden tiedot. PSU-valmennus näkee junioreiden tiedot. PSU-valmennus ja juniorit eivät näe miesten joukkueen pelaajien tietoja.</li>
+<li>Kaikki pelaajat ja valmentajat näkevät testien ikäluokkakoosteet ilman nimiä (vähintään 3 pelaajaa ryhmässä).</li>
+<li>Tarkkailija näkee vain hänelle annetun vastustajan tiedot ja yleisiä tilastoja, ei KPL:n pelaajien testejä tai harjoittelua.</li>
+<li>Viikkokooste ryhmän harjoittelusta ja osallistumisesta sekä viikon IN/OUT-raportti näkyvät valmennukselle Keskuksen Valmentajien huoneessa.</li>
 </ul>
 <p>Rajaukset on toteutettu tietokannassa, ei pelkästään käyttöliittymässä. Ilman kirjautumista Keskuksessa näkyy vain kirjautumissivu.</p>
 
 <h2>Palvelut, joita käytetään</h2>
 <ul>
 <li>Supabase: tietokanta ja kirjautuminen, EU (Tukholma).</li>
-<li>GitHub Pages: sivuston jakelu (sivuston koodi, ei pelaajatietoja).</li>
-<li>Google: kirjautuminen ja varmuuskopiot Google Driveen.</li>
-<li>Anthropic Claude: ylläpitäjä voi analysoida muistiinpanoja ja tilastoja Clauden avulla ja tallentaa niistä koosteita Keskukseen.</li>
+<li>GitHub Pages: sivuston jakelu. Testituloksia, harjoittelutietoja tai pelaajien yhteystietoja siellä ei ole.</li>
+<li>Google: kirjautuminen, varmuuskopiot ja pelaajien lataamat treeniohjelmatiedostot (Google Drive).</li>
+<li>Anthropic Claude: ylläpitäjä käyttää Claudea Keskuksen ylläpitoon, varmuuskopiointiin, ilmoittautumisten päivitykseen, raporttien tekoon ja tietojen analysointiin. Claude voi tällöin käsitellä Keskuksen henkilötietoja.</li>
 </ul>
 
 <h2>Säilytys ja varmuuskopiot</h2>
-<p>Tiedot säilytetään Supabasessa EU:ssa. Tietokannasta otetaan varmuuskopio joka yö (säilytys 30 päivää) ja viikoittain Google Driveen (säilytys 12 viikkoa). Pelaajan tiedot poistetaan pyynnöstä. Varmuuskopioista ne poistuvat viimeistään säilytysajan päättyessä.</p>
+<p>Tiedot säilytetään Supabasessa EU:ssa. Tietokannasta otetaan varmuuskopio joka yö (säilytys 30 päivää) ja viikoittain Google Driveen (säilytys 12 viikkoa). Testituloksista pidetään lisäksi Google Drivessa ajantasaista Excel-kopiota. Pelaajan tiedot poistetaan pyynnöstä. Varmuuskopioista ne poistuvat viimeistään säilytysajan päättyessä.</p>
 
 <h2>Oikeutesi</h2>
-<p>Pelaajalla tai alaikäisen pelaajan huoltajalla on oikeus tarkastaa, korjata ja pyytää poistamaan pelaajan tiedot ottamalla yhteyttä yhteyshenkilöön.</p>
-<p class="pieni">Päivitetty 14.11.2026</p>
+<p>Pelaajalla tai alaikäisen pelaajan huoltajalla on oikeus tarkastaa, korjata ja pyytää poistamaan pelaajan tiedot ottamalla yhteyttä yhteyshenkilöön. Jos tietojen käsittelystä on huomautettavaa, voit tehdä valituksen tietosuojavaltuutetun toimistoon (tietosuoja.fi).</p>
+<p class="pieni">Päivitetty 15.12.2026</p>
 </main>
 </body>
 </html>

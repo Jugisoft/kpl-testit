@@ -1,6 +1,6 @@
 // Valmentajan viikkokooste (1.11.2026): #/kooste. Kuka on treenannut minkäkin verran, omatoimiset kirjaukset ja
 // havainnot (esim. liian kova kuormitus). Sama laskenta kuin pelaajan Viikkoni-osiossa (js/kuormaydin.js).
-// Sunnuntaisin palvelin tallentaa koosteen arkistoon ja se lähetetään valmentajille sähköpostilla klo 12.
+// Sunnuntaisin palvelin tallentaa koosteen arkistoon ja Valmentajien huoneeseen (15.12.2026, Jugi: ei enää sähköpostia).
 // 14.11.2026: valmentajan huomiointi omatoimisiin treeneihin (▸) ja "huomioimatta 14 päivään" -lista.
 import { sb, tila, nimi, lataaTulokset } from "../db.js";
 import { $, $$, esc, testiParhaat, ilmoita } from "../util.js";
@@ -58,7 +58,7 @@ export async function nayta(main) {
   main.innerHTML = `
     <div class="ko-paa">
       <div><p class="oma-yla">Valmennus</p><h1>Viikkokooste</h1>
-        <p class="ingressi">Kuka on treenannut minkäkin verran ja mitä huomattavaa. Valmistuu automaattisesti sunnuntaisin ja tallentuu Valmentajien huoneen Raportteihin (sekä sähköpostiin klo 12) (Nimenhuudon IN/OUT päivitetään klo 10).</p></div>
+        <p class="ingressi">Kuka on treenannut minkäkin verran ja mitä huomattavaa. Valmistuu automaattisesti sunnuntaisin ja tallentuu Valmentajien huoneen Raportteihin (Nimenhuudon IN/OUT päivitetään klo 10).</p></div>
       <div class="rivi">
         ${ryhmat.length > 1 ? `<label class="kentta">Ryhmä<select id="ko-ryhma">${ryhmat.map((r) => `<option value="${r.id}"${r.id === joukkue ? " selected" : ""}>${esc(r.nimi)}</option>`).join("")}</select></label>` : ""}
         <div class="rivi"><button class="btn oma-nuoli" data-vk="-7" aria-label="Edellinen viikko">‹</button><button class="btn oma-nuoli" data-vk="0">Nyt</button><button class="btn oma-nuoli" data-vk="7" aria-label="Seuraava viikko">›</button></div>

@@ -1,1 +1,4 @@
 .superpowers/
+# lyöntidata vain Keskuksen tietokannassa (15.12.2026)
+data/
+__pycache__/

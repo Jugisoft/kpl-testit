@@ -130,7 +130,7 @@ const SIVUT = [
       ["Cooper", "12 min juoksu, kierros 261 m. Syötössä voi kirjoittaa 11+110 (= 11 kierrosta + 110 m). Hapenottokyvyn arvio (ml/kg/min) = (matka − 504,9) ÷ 44,73."],
       ["Parempi kuin %", "Kuinka monta prosenttia vertailuryhmästä pelaaja on ohittanut kauden parhaalla tuloksellaan."],
     ] },
-  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261215-1",
+  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261215-2",
     mita: "KPL:n omat ulkopelin kuviot. Kirjasto tilannekansioittain (0-tilanne, 1-tilanne, 2-tilanne, Takatilanne), variaatiot vapaasti nimettäviä kansion sisällä.",
     kohdat: [
       ["Pikavalinta (puhelin)", "Puhelimella sivun ylälaidassa pomppuvalikot Tilanne ja Variaatio, joista kirjaston kuvion saa auki rullaamatta alas. ‹ › selaa saman tilanteen variaatioita. Koneella kirjasto on vasemmalla, joten valikkoa ei näytetä."],
@@ -163,7 +163,7 @@ const SIVUT = [
       ["Treenimäärät", "Pelaajittain minuutit tyypeittäin (palkki), yhteensä, omatoimiset, kuorma × oma taso, lepopäivät viimeisen 7 päivän aikana sekä määrät (syötöt, km, lyönnit) ja tehdyt ohjelmat. Nimi avaa pelaajan oman Keskuksen. ‹ › selaa viikkoja."],
       ["Osallistuminen", "Ryhmätreeni lasketaan pelaajalle mukaan vain, jos hän on IN Nimenhuudossa – ei merkintää = OUT (12.11.2026). Myös Olin poissa = ei mukana. Pelaajat ohjeistetaan merkitsemään seuraavan viikon IN/OUT sunnuntaisin. Paljon poissa = alle 60 % neljässä viikossa, seuraa = alle 75 %."],
       ["Treeniprofiili", "Hallinta → Pelaajat (12.11.2026). B-ryhmä (oletus): mittari on Nimenhuuto. Haastajaryhmä (treenaa Superpesiksen mukana) ja Asuu muualla: jokainen omatoiminen treeni korvaa saman viikon ryhmätreenin, eli mittari on Nimenhuuto + omatoimiset (merkintä + omat). Ei B:n treeneissä (esim. C-pojat): ei koosteessa eikä hälytyksissä. Kuorma lasketaan aina toteutuneista treeneistä."],
-      ["Sunnuntain kooste", "Sunnuntaisin Nimenhuudon IN/OUT haetaan klo 10, palvelin tekee koosteen klo 11.30 (ryhmät joilla on Nimenhuuto-kalenteri), tallentaa sen arkistoon (Sunnuntain koosteet) ja klo 12 se lähtee sähköpostilla Masterille, Master-valmennukselle ja PSU-valmennukselle Jugin Gmailista."],
+      ["Sunnuntain kooste", "Sunnuntaisin Nimenhuudon IN/OUT haetaan klo 10, palvelin tekee koosteen klo 11.30 (ryhmät joilla on Nimenhuuto-kalenteri), tallentaa sen arkistoon (Sunnuntain koosteet) ja Valmentajien huoneen Raportteihin. Sähköpostia ei lähetetä."],
     ] },
   { id: "kayttooikeudet", nimi: "Käyttöoikeudet", linkki: "#/ohje/kayttooikeudet",
     mita: "Keskuksessa on neljä käyttöoikeusluokkaa (31.10.2026). Rajaus tehdään tietokannassa, joten tunnus näkee vain oman alueensa datan myös suoraan haettuna. Ylläpitäjä vaihtaa luokan Hallinnasta.",

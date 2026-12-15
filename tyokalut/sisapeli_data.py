@@ -3,6 +3,8 @@
 Käyttö: python3 tyokalut/sisapeli_data.py <YDIN-hakemisto>/data/out/lyonnit_<kausi> [--kausi 2026]
   - kopioi joukkueet/KPL.json sellaisenaan
   - laskee sarja.json kaikkien joukkueiden omista lyönneistä (jokainen lyönti kerran) Keskuksen laatikoilla.
+HUOM (15.12.2026, Jugi): tulostiedostoja EI viedä tähän julkiseen repoon (data/ on .gitignoressa). Ne tallennetaan Keskuksen
+tauluun analyysit avaimilla sisapeli_<kausi>_kpl ja sisapeli_<kausi>_sarja (edge function keskus-vienti, {analyysi: {avain, data}}).
 Laatikot pidettävä samoina kuin js/sisapeliydin.js laatikko() (testi tests/sisapeli.test.mjs).
 4.12.2026 (Jugi): lyhyissä (alle 20 m) reunalaatikko = rajan tuntuma kentän puolikkaasta
 kyseisellä syvyydellä (etukentän rajat kotipesältä viistosti: puolileveys 2 + 19·y/32 m): ulompi 40 % (REUNA 0,6),

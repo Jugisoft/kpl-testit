@@ -48,7 +48,7 @@ export async function piirraMittarit(s) {
       <button class="btn ensisij" id="mi-uusi">+ Lisää mittari</button>
     </div>
     ${M.mittarit.length ? `<div class="mi-ruudukko">${M.mittarit.map((m, i) => kortti(m, ottelut, i)).join("")}</div>
-      <p class="pieni mi-selite">Iso luku = mittarin jakson viimeiset ottelut yhteensä (oletus 4; prosenteissa onnistuneet / yritykset, määrissä keskiarvo ottelua kohden). Tila verrataan tavoitteeseen: <b>✓ Tavoitteessa</b>, <b>! Lähellä</b> (oletuksena enintään 3 %-yksikköä tai 10 % tavoitteesta), <b>▼ Jäljessä</b>. Jakson, lähellä-rajan, Talvisuperin oman tavoitteen ja nimen voi vaihtaa Muokkaa-napista. Kaavio = ottelut järjestyksessä (osoita pistettä nähdäksesi ottelun), katkoviiva = tavoite, avoin piste = ottelu tavoitetta heikompi. Talvisuper ja Superpesis lasketaan erikseen.</p>`
+      <p class="pieni mi-selite">Iso luku = mittarin jakson viimeiset ottelut yhteensä (oletus 4; prosenteissa onnistuneet / yritykset, pisteissä pisteet / tilanne, määrissä keskiarvo ottelua kohden). Tila verrataan tavoitteeseen: <b>✓ Tavoitteessa</b>, <b>! Lähellä</b> (oletuksena enintään 3 %-yksikköä, 0,05 pistettä tai 10 % tavoitteesta), <b>▼ Jäljessä</b>. Jakson, lähellä-rajan, Talvisuperin oman tavoitteen ja nimen voi vaihtaa Muokkaa-napista. Kaavio = ottelut järjestyksessä (osoita pistettä nähdäksesi ottelun), katkoviiva = tavoite, avoin piste = ottelu tavoitetta heikompi. Talvisuper ja Superpesis lasketaan erikseen.</p>`
     : tyhja()}`;
 
   $$("[data-sarja]", s).forEach((b) => (b.onclick = () => { sarja = b.dataset.sarja; try { sessionStorage.setItem(SARJA_AVAIN, sarja); } catch { /* ohitetaan */ } piirraMittarit(s); }));
@@ -104,23 +104,25 @@ function kortti(m, ottelut, i) {
   const ti = tila(jakso?.arvo, tavoite, suunta, tyyppi, m.lahella);
   const su = suuntaus(p.map((x) => x.arvo), suunta, VIIM);
   const viimeisin = p.at(-1);
-  const pieni = t && tyyppi === "pros" && jakso && jakso.yrit < PIENI_OTANTA;
+  const osuus = (x) => (tyyppi === "piste" ? `${x.yrit} til.` : `${x.onn}/${x.yrit}`);
+  const pieni = t && tyyppi !== "maara" && jakso && jakso.yrit < PIENI_OTANTA;
   return `<article class="paneeli mi-kortti${ti ? ` mi-${ti}` : ""}">
     <header class="mi-kortti-paa">
       <div><span class="mi-ryhma">${t ? esc(t.ryhma) : "Oma mittari"}</span><h3>${esc(m.nimi)}</h3></div>
       ${ti ? `<span class="mi-tila mi-tila-${ti}"><span aria-hidden="true">${TILA_IKONI[ti]}</span> ${TILA_TEKSTI[ti]}</span>` : tavoite == null ? `<span class="mi-tila">Ei tavoitetta</span>` : ""}
     </header>
     <div class="mi-luvut">
-      <div class="mi-iso"><span class="num">${muotoile(jakso?.arvo, tyyppi, m.yksikko)}</span><small>${VIIM === 1 ? (t ? "viimeisin ottelu" : "viimeisin kirjaus") : `viim. ${Math.min(VIIM, p.length) || VIIM} ${t ? "ottelua" : "kirjausta"}`}${pieni ? ` · <b class="mi-otanta" title="Alle ${PIENI_OTANTA} yritystä – pieni otanta">pieni otanta (${jakso.yrit})</b>` : ""}</small></div>
+      <div class="mi-iso"><span class="num">${muotoile(jakso?.arvo, tyyppi, m.yksikko)}</span><small>${VIIM === 1 ? (t ? "viimeisin ottelu" : "viimeisin kirjaus") : `viim. ${Math.min(VIIM, p.length) || VIIM} ${t ? "ottelua" : "kirjausta"}`}${pieni ? ` · <b class="mi-otanta" title="Alle ${PIENI_OTANTA} ${tyyppi === "piste" ? "tilannetta" : "yritystä"} – pieni otanta">pieni otanta (${jakso.yrit})</b>` : ""}</small></div>
     </div>
+    ${jakso?.jaot ? jakauma(t, jakso) : ""}
     <dl class="mi-pienet">
       <div><dt>Tavoite${sarja === "talvisuper" && m.tavoite_talvi != null ? " (TS)" : ""}</dt><dd class="num">${tavoite == null ? "–" : `${suunta === "pienempi" ? "≤ " : "≥ "}${muotoile(tavoite, tyyppi, m.yksikko)}`}</dd></div>
-      <div><dt>${t ? "Viim. ottelu" : "Viimeisin"}</dt><dd class="num">${viimeisin ? muotoile(viimeisin.arvo, tyyppi, m.yksikko) : "–"}</dd><dd class="mi-ala">${viimeisin ? esc(t ? viimeisin.otsikko.replace(/^\S+ /, "") : pvmLyhyt(viimeisin.pvm)) + (viimeisin.yrit != null ? ` · ${viimeisin.onn}/${viimeisin.yrit}` : "") : ""}</dd></div>
-      <div><dt>${t ? "Koko sarja" : "Kaikki"}</dt><dd class="num">${muotoile(kausi?.arvo, tyyppi, m.yksikko)}</dd><dd class="mi-ala">${kausi ? `${kausi.ottelut} ${t ? "ott." : "kirj."}${kausi.yrit ? ` · ${kausi.onn}/${kausi.yrit}` : ""}` : ""}</dd></div>
+      <div><dt>${t ? "Viim. ottelu" : "Viimeisin"}</dt><dd class="num">${viimeisin ? muotoile(viimeisin.arvo, tyyppi, m.yksikko) : "–"}</dd><dd class="mi-ala">${viimeisin ? esc(t ? viimeisin.otsikko.replace(/^\S+ /, "") : pvmLyhyt(viimeisin.pvm)) + (viimeisin.yrit != null ? ` · ${osuus(viimeisin)}` : "") : ""}</dd></div>
+      <div><dt>${t ? "Koko sarja" : "Kaikki"}</dt><dd class="num">${muotoile(kausi?.arvo, tyyppi, m.yksikko)}</dd><dd class="mi-ala">${kausi ? `${kausi.ottelut} ${t ? "ott." : "kirj."}${kausi.yrit ? ` · ${osuus(kausi)}` : ""}` : ""}</dd></div>
     </dl>
     <div class="mi-kaavio-wrap">${kaavio(p, tavoite, tyyppi, m.yksikko, suunta)}<div class="mi-vihje" role="status" hidden></div></div>
     <footer class="mi-kortti-ala">
-      <span class="pieni">${su ? `<span class="${su.parempi ? "mi-ylos" : "mi-alas"}">${su.ero >= 0 ? "↑" : "↓"} ${muotoile(Math.abs(su.ero), "maara")}${tyyppi === "pros" ? " %-yks." : ""}</span> viim. ${Math.min(Math.max(2, VIIM), Math.floor(p.length / 2))} vs. edelliset` : p.length ? `Suunta näkyy, kun ${t ? "otteluita" : "kirjauksia"} on enemmän.` : ""}</span>
+      <span class="pieni">${su ? `<span class="${su.parempi ? "mi-ylos" : "mi-alas"}">${su.ero >= 0 ? "↑" : "↓"} ${muotoile(Math.abs(su.ero), tyyppi === "piste" ? "piste" : "maara")}${tyyppi === "pros" ? " %-yks." : ""}</span> viim. ${Math.min(Math.max(2, VIIM), Math.floor(p.length / 2))} vs. edelliset` : p.length ? `Suunta näkyy, kun ${t ? "otteluita" : "kirjauksia"} on enemmän.` : ""}</span>
       <span class="mi-napit">
         ${!t ? `<button type="button" class="btn pieni-nappi" data-kirjaa="${m.id}">+ Kirjaa arvo</button>` : ""}
         <button type="button" class="mi-ikoni" data-siirra="${m.id}" data-suunta="-1" aria-label="Siirrä ylemmäs"${i === 0 ? " disabled" : ""}>↑</button>
@@ -132,6 +134,14 @@ function kortti(m, ottelut, i) {
   </article>`;
 }
 
+// Pistemittarin jakauma jaksolta: kuinka monta tilannetta toi 2, 1 ja 0 pistettä
+function jakauma(t, j) {
+  return `<div class="mi-jako">
+    <div class="mi-jako-palkki" aria-hidden="true">${j.jaot.map((x, i) => (x ? `<span class="mi-p${2 - i}" style="flex-grow:${x}"></span>` : "")).join("")}</div>
+    <ul>${j.jaot.map((x, i) => `<li><i class="mi-p${2 - i}" aria-hidden="true"></i><b class="num">${2 - i} p</b> ${esc(t.selitteet[i])}<span class="num">${x}</span></li>`).join("")}</ul>
+  </div>`;
+}
+
 // Ottelukohtainen pistekaavio: viiva 2 px, pisteet, tavoite katkoviivana, viimeisin korostettuna
 function kaavio(p, tavoite, tyyppi, yksikko, suunta) {
   if (p.length < 2) return `<div class="mi-kaavio-tyhja pieni">${p.length ? "Kaavio näkyy, kun arvoja on vähintään kaksi." : "Ei vielä arvoja tässä sarjassa."}</div>`;
@@ -139,6 +149,7 @@ function kaavio(p, tavoite, tyyppi, yksikko, suunta) {
   const arvot = p.map((x) => x.arvo);
   let min = Math.min(...arvot, tavoite ?? Infinity), max = Math.max(...arvot, tavoite ?? -Infinity);
   if (tyyppi === "pros") { min = Math.max(0, Math.floor((min - 5) / 10) * 10); max = Math.min(100, Math.ceil((max + 5) / 10) * 10); }
+  else if (tyyppi === "piste") { min = 0; max = 2; }   // asteikko aina 0–2 p, jotta ottelut ja mittarit ovat vertailtavissa
   else { min = Math.max(0, Math.floor(min - 1)); max = Math.ceil(max + 1); }
   const X = (i) => L + (i * (W - L - R)) / (p.length - 1), Y = (v) => T + (1 - (v - min) / (max - min || 1)) * (H - T - B);
   const polku = p.map((x, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(x.arvo).toFixed(1)}`).join("");
@@ -147,7 +158,7 @@ function kaavio(p, tavoite, tyyppi, yksikko, suunta) {
     ${tavoite != null ? `<line x1="${L}" x2="${W - R}" y1="${Y(tavoite)}" y2="${Y(tavoite)}" class="mi-tavoiteviiva"/>` : ""}
     <path d="${polku}" class="mi-viiva" vector-effect="non-scaling-stroke"/>
     ${p.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.arvo).toFixed(1)}" r="${i === p.length - 1 ? 4.5 : p.length > 20 ? 2.4 : 3.2}" class="mi-piste${i === p.length - 1 ? " viim" : ""}${hyva(x.arvo) === false ? " ali" : ""}" tabindex="0"
-      data-v="${esc(`${x.otsikko}: ${muotoile(x.arvo, tyyppi, yksikko)}${x.yrit != null ? ` (${x.onn}/${x.yrit})` : ""}`)}"><title>${esc(`${x.otsikko}: ${muotoile(x.arvo, tyyppi, yksikko)}`)}</title></circle>`).join("")}
+      data-v="${esc(`${x.otsikko}: ${muotoile(x.arvo, tyyppi, yksikko)}${x.yrit != null ? ` (${tyyppi === "piste" ? `${x.onn} p / ${x.yrit} til.` : `${x.onn}/${x.yrit}`})` : ""}`)}"><title>${esc(`${x.otsikko}: ${muotoile(x.arvo, tyyppi, yksikko)}`)}</title></circle>`).join("")}
   </svg>
   <div class="mi-akseli pieni"><span>${esc(p[0].otsikko.split(" ")[0])}</span>${tavoite != null ? `<span class="mi-akseli-tav">┄ tavoite</span>` : ""}<span>${esc(p.at(-1).otsikko.split(" ")[0])}</span></div>`;
 }
@@ -170,12 +181,12 @@ function lomake(m, s) {
       <label class="tk-kentta"><span>Yksikkö <small>(valinnainen)</small></span><input name="yksikko" maxlength="20" value="${esc(m.yksikko || "")}" placeholder="esim. kpl, km/h"></label>
     </div>
     <div class="tk-kentta-rivi">
-      <label class="tk-kentta"><span>Tavoite <small id="mi-tavoite-ohje"></small></span><input name="tavoite" type="number" step="0.1" inputmode="decimal" value="${m.tavoite ?? ""}"></label>
-      <label class="tk-kentta"><span>Talvisuperin tavoite <small>(tyhjä = sama)</small></span><input name="tavoite_talvi" type="number" step="0.1" inputmode="decimal" value="${m.tavoite_talvi ?? ""}"></label>
+      <label class="tk-kentta"><span>Tavoite <small id="mi-tavoite-ohje"></small></span><input name="tavoite" type="number" step="0.01" inputmode="decimal" value="${m.tavoite ?? ""}"></label>
+      <label class="tk-kentta"><span>Talvisuperin tavoite <small>(tyhjä = sama)</small></span><input name="tavoite_talvi" type="number" step="0.01" inputmode="decimal" value="${m.tavoite_talvi ?? ""}"></label>
     </div>
     <div class="tk-kentta-rivi">
       <label class="tk-kentta"><span>Tila lasketaan</span><select name="jakso">${[1, 2, 3, 4, 5, 6, 8, 10, 15, 20].map((k) => `<option value="${k}"${(m.jakso || 4) === k ? " selected" : ""}>${k === 1 ? "viimeisimmästä" : `${k} viimeisimmästä`}</option>`).join("")}</select></label>
-      <label class="tk-kentta"><span>"Lähellä"-raja <small id="mi-lahella-ohje"></small></span><input name="lahella" type="number" step="0.1" min="0" inputmode="decimal" value="${m.lahella ?? ""}"></label>
+      <label class="tk-kentta"><span>"Lähellä"-raja <small id="mi-lahella-ohje"></small></span><input name="lahella" type="number" step="0.01" min="0" inputmode="decimal" value="${m.lahella ?? ""}"></label>
     </div>
     <label class="tk-kentta"><span>Miksi seurataan <small>(valinnainen, näkyy kortissa)</small></span><textarea name="kuvaus" rows="2" maxlength="300">${esc(m.kuvaus || "")}</textarea></label>
     <div class="tk-napit">${uusi ? "" : `<button type="button" class="btn" id="mi-poista">Poista mittari</button>`}<button class="btn ensisij" value="ok">Tallenna</button></div>
@@ -185,8 +196,8 @@ function lomake(m, s) {
     const t = TUNNUSLUVUT[el.tunnusluku.value];
     $("#mi-oma", d).style.display = t ? "none" : "";
     $("#mi-kuvaus-ohje", d).textContent = t ? t.kuvaus : "Oma mittari: kirjaatte arvon käsin, esim. kerran viikossa tai ottelun jälkeen.";
-    $("#mi-tavoite-ohje", d).textContent = t ? `(${t.tyyppi === "pros" ? "%" : "ottelua kohden"}, parempi on ${t.suunta})` : "";
-    $("#mi-lahella-ohje", d).textContent = t?.tyyppi === "pros" ? "(%-yks., tyhjä = 3)" : "(tyhjä = 10 % tavoitteesta)";
+    $("#mi-tavoite-ohje", d).textContent = t ? `(${t.tyyppi === "pros" ? "%" : t.tyyppi === "piste" ? "pistettä / tilanne, 0–2" : "ottelua kohden"}, parempi on ${t.suunta})` : "";
+    $("#mi-lahella-ohje", d).textContent = t?.tyyppi === "pros" ? "(%-yks., tyhjä = 3)" : t?.tyyppi === "piste" ? "(pistettä, tyhjä = 0,05)" : "(tyhjä = 10 % tavoitteesta)";
     if (vaihdettu && t && (!el.nimi.value || Object.values(TUNNUSLUVUT).some((x) => x.nimi === el.nimi.value))) el.nimi.value = t.nimi;
   };
   el.tunnusluku.onchange = () => paivita(true);

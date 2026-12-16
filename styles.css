@@ -3265,6 +3265,17 @@ button.linkki:hover { color: var(--red); }
 .mi-pienet dt { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
 .mi-pienet dd { margin: 2px 0 0; font-family: var(--num); font-size: 20px; color: var(--ink-2); line-height: 1.1; }
 .mi-pienet dd.mi-ala { font-family: var(--text); font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Pistemittarin jakauma 2 / 1 / 0 p (16.12.2026) */
+.mi-jako { display: grid; gap: 8px; }
+.mi-jako-palkki { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; }
+.mi-jako-palkki span { min-width: 3px; }
+.mi-jako ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; color: var(--ink-2); }
+.mi-jako li { display: grid; grid-template-columns: 10px 26px 1fr auto; gap: 8px; align-items: center; }
+.mi-jako li i { width: 10px; height: 10px; border-radius: 3px; }
+.mi-jako li .num { font-family: var(--num); color: var(--ink); }
+.mi-p2 { background: var(--kpl); }
+.mi-p1 { background: color-mix(in srgb, var(--kpl) 45%, var(--surface)); }
+.mi-p0 { background: var(--ink-3); opacity: .45; }
 .mi-kaavio-wrap { position: relative; }
 .mi-kaavio { display: block; width: 100%; height: 92px; overflow: visible; }
 .mi-viiva { fill: none; stroke: var(--kpl); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }

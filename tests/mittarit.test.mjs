@@ -45,3 +45,19 @@ test("suuntaus ja muotoilu", () => {
   assert.equal(muotoile(null, "pros"), "–");
   for (const t of Object.values(TUNNUSLUVUT)) assert.ok(["suurempi", "pienempi"].includes(t.suunta));
 });
+
+test("pistemittarit: 2 / 1 / 0 p, painotettu jakso", () => {
+  const a = { p3_ulko_2: 3, p3_ulko_1: 1, p3_ulko_0: 0, p3_sisa_2: 1, p3_sisa_1: 1, p3_sisa_0: 6 }, b = { p3_ulko_2: 0, p3_ulko_1: 0, p3_ulko_0: 1 };
+  assert.equal(otteluArvo("ulkoPisteet", a).arvo, 1.75);
+  assert.equal(otteluArvo("sisaPisteet", a).arvo, 0.375);
+  assert.equal(otteluArvo("sisaPisteet", b), null);            // ei tilanteita → ei pistettä kaavioon
+  const j = jaksoArvo("ulkoPisteet", [a, b, {}]);
+  assert.deepEqual(j, { arvo: 7 / 5, onn: 7, yrit: 5, jaot: [3, 1, 1], ottelut: 2 });
+  assert.equal(tila(1.6, 1.6, "suurempi", "piste"), "hyva");
+  assert.equal(tila(1.55, 1.6, "suurempi", "piste"), "lahella");
+  assert.equal(tila(1.5, 1.6, "suurempi", "piste"), "heikko");
+  assert.equal(muotoile(1.525, "piste").replace(/\s/g, ""), "1,53");
+  // runkosarja 2026: KPL 1,53 ja 0,47
+  assert.equal(otteluArvo("ulkoPisteet", { p3_ulko_2: 100, p3_ulko_1: 12, p3_ulko_0: 27 }).arvo.toFixed(3), "1.525");
+  assert.equal(otteluArvo("sisaPisteet", { p3_sisa_2: 73, p3_sisa_1: 38, p3_sisa_0: 280 }).arvo.toFixed(2), "0.47");
+});

@@ -83,6 +83,7 @@ const SIVUT = [
       ["Tunnuslukukortit", "Mediaani, paras, kaikkien aikojen ennätys ja kehitys: montako pelaajaa paransi edellisestä kerrasta (testikerta) tai kaudesta (kauden paras) ja muutoksen mediaani."],
       ["Tulostaulu", "Sija, pelaaja, rata (täysi pallo = tulos, ontto = edellinen, viiva = mediaani; oikealla parempi), tulos (PB = uusi ennätys), muutos edelliseen, oma ennätys sekä Superpesiksellä testikertojen määrä ja junioreilla sija omassa ikäluokassa. Sijanumero korostaa pelaajan kehityskaaviossa."],
       ["Pelaajavertailu", "Testit → Vertailu (tai pelaajakortin Vertaa-painike): kaksi pelaajaa rinnakkain, A kulta ja B sininen, vahvempi korostettu. Testit luokittain (kauden paras tai ennätys; palkki = monenko prosentin testatuista pelaaja ohittaa), pelitilastot (Superpesis 2026 runkosarja), Rooli kentällä kärkilyöntiyritysten tilannejakauman mukaan: pääosin nollatilanne = Nollan purkaja, 1-tilanne = 1-tilanteen vaihtaja, 2-tilanne = 2-tilanteen vaihtaja, takatilanne vähintään puolet = Kotiuttaja, takatilanne yleisin mutta alle puolet = Vaihtaja / kotiuttaja, mikään tilanne ei yli 35 % = Monipuolinen. Prosenttijakauma kertoo, kummalle vertailu kääntyy (testit ja pelitilastot, tasapeli puoliksi) ja kehitys samassa iässä tai ajan mukaan. Pelitilastot kaikista virallisista sarjoista ja kausista (pesistulokset.fi), kausi- ja sarjavalinta, ura kausittain."],
+      ["Rinnalleveto", "Kaksi testiä: 3 toistoa ja maksimi (yksi toisto). Niitä ei verrata keskenään, joten ennätys ja kehitys lasketaan kummallekin erikseen. Syötössä on oma sarake molemmille."],
       ["Vertailu (pelaajakortti)", "Pelaaja vs. valittu ryhmä: oma ikäluokka, juniorit, miehet (Superpesis) tai kaikki testatut. Joka testistä sija radalla (vihreä = kärjessä, punainen = hännillä), tulos ja ero ryhmän mediaaniin (+ = parempi). Vertailu on kauden paras vs. ryhmän pelaajien kauden parhaat; jos miehillä ei ole tulosta samalta kaudelta, verrataan miesten viimeisimpään kauteen. Yläosassa keskimääräinen 'parempi kuin %', vahvimmat ja kehitettävät testit."],
       ["Paras tulos", "Pelaajan paras hyväksytty yritys testikerralla. Hylätty (esim. haamu) syötetään h-kirjaimella eikä lasketa."],
       ["Lentävä 20 m", "Laskettu: 30 m aika − 10 m väliaika samasta juoksusta."],
@@ -130,7 +131,7 @@ const SIVUT = [
       ["Cooper", "12 min juoksu, kierros 261 m. Syötössä voi kirjoittaa 11+110 (= 11 kierrosta + 110 m). Hapenottokyvyn arvio (ml/kg/min) = (matka − 504,9) ÷ 44,73."],
       ["Parempi kuin %", "Kuinka monta prosenttia vertailuryhmästä pelaaja on ohittanut kauden parhaalla tuloksellaan."],
     ] },
-  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261216-1",
+  { id: "pelikirja", nimi: "Pelikirja", linkki: "pelikirja.html?v=20261217-1",
     mita: "KPL:n omat ulkopelin kuviot. Kirjasto tilannekansioittain (0-tilanne, 1-tilanne, 2-tilanne, Takatilanne), variaatiot vapaasti nimettäviä kansion sisällä.",
     kohdat: [
       ["Pikavalinta (puhelin)", "Puhelimella sivun ylälaidassa pomppuvalikot Tilanne ja Variaatio, joista kirjaston kuvion saa auki rullaamatta alas. ‹ › selaa saman tilanteen variaatioita. Koneella kirjasto on vasemmalla, joten valikkoa ei näytetä."],

@@ -9,7 +9,7 @@ export const PAKETIT = [
   { nimi: "Cooper", testit: ["cooper"] },
   { nimi: "Näpytesti", testit: ["napy_1raja", "napy_keskipieni", "napy_2raja"] },
   { nimi: "Lyöntitesti", testit: ["lyonti_2rajakova", "lyonti_3rajakova", "lyonti_ilma", "lyonti_koppi", "lyonti_sauma", "lyonti_varsi"] },
-  { nimi: "Voima", testit: ["rinnalleveto_kg", "tasatassut", "leuat_toistot", "leuat_lisapaino_kg"] },
+  { nimi: "Voima", testit: ["rinnalleveto_3_kg", "rinnalleveto_kg", "tasatassut", "leuat_toistot", "leuat_lisapaino_kg"] },
   { nimi: "Kuntopallo", testit: ["kuntopallo_eteen_2kg", "kuntopallo_taakse_2kg"] },
 ];
 

@@ -54,7 +54,7 @@ export async function nayta(main, id) {
 
     <section class="paneeli pv" id="pv"></section>
 
-    <div class="kpi-rivi" style="margin-top:16px">${kortit.filter((x) => (tila.testi[x.t].ryhma !== "taito" || x.t === "napy_1raja") && tuore(x.viim.pvm)).slice(0, 12).map((x) => {
+    <div class="kpi-rivi" style="margin-top:16px">${kortit.filter((x) => (tila.testi[x.t].ryhma !== "taito" || x.t === "napy_1raja") && tuore(x.viim.pvm)).map((x) => {
       const T = tila.testi[x.t], muutos = x.edel ? parannus(x.t, x.viim.arvo, x.edel.arvo) : null;
       return `<button class="kpi lukema" data-t="${x.t}" aria-pressed="${x.t === valittu}" style="text-align:left;border:1px solid var(--line)">
         <div class="otsikko">${x.t === "nok_30m" ? "9×30 m, keskiarvo" : esc(T.nimi)}</div>

@@ -145,6 +145,7 @@ async function piirra(main) {
         ${!peliEnsin && p.pesistulokset_id ? `<a class="btn" href="#/minunpeli/${pid}">Minun pelini</a>` : ""}
         ${!peliEnsin ? `<a class="btn" href="#/minunkehitys/${pid}">Minun kehitykseni</a>` : ""}
         <a class="btn" href="#/pelaaja/${pid}">Pelaajakortti</a>
+        <a class="btn" href="#/cv/${pid}">Lataa CV</a>
       </div>
     </div>`}
 

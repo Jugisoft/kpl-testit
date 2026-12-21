@@ -47,7 +47,7 @@ function klPros(d, k, n) {
 const fi = (v, d = 1) => (v == null || !isFinite(v) ? "–" : v.toFixed(d).replace(".", ","));
 const pr = (v) => (v == null ? "–" : `${Math.round(v)} %`);
 
-function rooli(d) {
+export function rooli(d) {
   if (!d || !d.KLY || d.KLY < 20) return { nimi: "Liian vähän yrityksiä", syy: "alle 20 kärkilyöntiyritystä", tyhja: true };
   const o = [0, 1, 2, 3].map((n) => (d[`KLY${n}`] || 0) / d.KLY), pc = (x) => `${Math.round(x * 100)} %`;
   const max = Math.max(...o), n = o.indexOf(max);

@@ -2,6 +2,7 @@
 import { tila, nimi, lataaTulokset } from "../db.js";
 import { LUOKAT } from "./testit.js";
 import { ika, PROFIILIT } from "../kuormaydin.js";
+import { saaCv } from "./cv.js";
 import { vuositaulukko } from "../vuositaulukkoydin.js";
 import { $, $$, esc, muotoile, muotoileMuutos, pvm, pvmLyhyt, kausi, paras, parannus, parhaatTulokset, juoksutYhteen, testiParhaat, kuva, mediaani, keskiarvo, hajonta, piirra, vari, mittari, miniPylvaat, liukuvari } from "../util.js";
 
@@ -49,7 +50,8 @@ export async function nayta(main, id) {
         ${p.pesistulokset_id ? `<span><a href="https://www.pesistulokset.fi/pelaaja/${p.pesistulokset_id}" target="_blank" rel="noopener">pesistulokset.fi</a></span>` : ""}
         ${p.aktiivinen ? "" : "<span>Ei nykyisessä ryhmässä</span>"}
         ${tila.ohjaaja || id === tila.omaPelaaja ? `<span><a href="#/oma/${id}">Oma Keskus</a></span>` : ""}
-      </div></div>
+      </div>
+      ${saaCv(id) ? `<p style="margin:14px 0 0"><a class="btn" href="#/cv/${id}">Lataa CV</a></p>` : ""}</div>
       ${indeksi != null ? `<div style="text-align:center">${mittari(Math.max(0, Math.min(100, (indeksi - 20) * 100 / 60)), indeksi, "indeksi", 104)}<div class="pieni">Talvi ${profiili.kausi}</div></div>` : ""}
     </div>
 

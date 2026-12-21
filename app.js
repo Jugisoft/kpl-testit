@@ -6,6 +6,7 @@ import * as syotto from "./js/views/syotto.js";
 import * as kerta from "./js/views/kerta.js";
 import * as pelaajat from "./js/views/pelaajat.js";
 import * as pelaaja from "./js/views/pelaaja.js";
+import * as cv from "./js/views/cv.js";
 import * as hallinta from "./js/views/hallinta.js";
 import * as keskus from "./js/views/keskus.js";
 import * as muistio from "./js/views/muistio.js";
@@ -69,6 +70,7 @@ const reitit = [
   { polku: /^\/kerta\/([\w-]+)$/, nakyma: kerta, osio: "testit" },
   { polku: /^\/pelaajat$/, nakyma: pelaajat, osio: "testit" },
   { polku: /^\/pelaaja\/([\w-]+)$/, nakyma: pelaaja, osio: "testit" },
+  { polku: /^\/cv\/([\w-]+)$/, nakyma: cv, osio: "testit" },
   { polku: /^\/ohje(?:\/([\w-]+))?$/, nakyma: ohje },
   { polku: /^\/korjaamo$/, nakyma: korjaamo },
   { polku: /^\/talvisuper$/, nakyma: talvisuper },
@@ -128,7 +130,7 @@ const RYHMAT = [
       ["Muistio", "#/muistio/KPL/yleiskuva", (p) => /^\/(muistio|huomio)/.test(p)],
       ["Sisäpelin lyönnit", "#/sisapeli", (p) => /^\/sisapeli/.test(p)]]],
     ["Vastustajat", "#/muistio/vastustajat", "vastustajat", onVastustaja],
-    ["Pelikirja", "pelikirja.html?v=20261221-3", "pelikirja", () => false],
+    ["Pelikirja", "pelikirja.html?v=20261221-5", "pelikirja", () => false],
   ]],
   ["Analyysi", [
     ["Analyysi", "#/analyysi", "analyysi", (p) => p === "/analyysi"],

@@ -3508,3 +3508,13 @@ button.linkki:hover { color: var(--red); }
 .vt td .vt-muutos.pb { color: var(--green); } .vt td .vt-muutos.huono { color: #ff8f86; }
 .vt td.vt-ennatys b { color: var(--kpl); }
 .vt td.vt-tyhja { color: var(--ink-3); vertical-align: middle; }
+
+/* Pelaaja-CV (21.12.2026) */
+.cv-sivu { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cv-asetukset { display: grid; gap: 14px; }
+.cv-asetukset h2 { margin: 0 0 10px; font-size: 20px; }
+.cv-kentat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cv-kentat .kentta:nth-last-child(-n+2) { grid-column: 1 / -1; }
+.cv-kentat input { width: 100%; }
+.cv-esikatselu canvas { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+@media (max-width: 860px) { .cv-sivu { grid-template-columns: minmax(0, 1fr); } }

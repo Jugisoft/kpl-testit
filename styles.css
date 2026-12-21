@@ -3494,7 +3494,7 @@ button.linkki:hover { color: var(--red); }
 .taulu-wrap.vt { width: fit-content; max-width: 100%; }
 .vt table { width: auto; }
 .vt th { position: static; vertical-align: bottom; }
-.vt thead th.n { white-space: normal; min-width: 92px; max-width: 124px; line-height: 1.25; font-size: 13px; }
+.vt thead th.n { white-space: normal; min-width: 92px; max-width: 150px; line-height: 1.25; font-size: 13px; }
 .vt thead small { display: block; font-weight: 500; font-size: 12px; color: var(--ink-3); }
 .vt .vt-luokat th { padding-bottom: 2px; border-bottom: 0; color: var(--kpl); font-size: 13px; }
 .vt .vt-luokat th span { position: sticky; left: 88px; }

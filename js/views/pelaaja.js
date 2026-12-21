@@ -125,6 +125,9 @@ export async function nayta(main, id) {
 
 // Kehitys vuosittain (21.12.2026, Jugi): ikä (ja vuosi) riveinä, testit luokittain sarakkeina, vuoden paras tulos. Tyhjätkin iät näkyvät.
 const VT_LUOKAT = [["nopeus", "Nopeus"], ["voima", "Heitto ja lyönti"], ["fysiikka", "Voima ja kestävyys"], ["lajitaito", "Lajitaito"]];
+// Rinnallevedot samassa sarakkeessa, jokaisessa tuloksessa merkintä: maksimi vai sarja (21.12.2026, Jugi). Muutos ja ennätys lasketaan silti omaan lajiin.
+const VT_RV = [["rinnalleveto_kg", "maksimi"], ["rinnalleveto_3_kg", "3 sarja"], ["rinnalleveto_2_kg", "2 sarja"]];
+const VT_RVK = VT_RV.map(([k]) => k);
 let vtLuokka = "kaikki";
 function piirraVuodet(p, omat) {
   const el = $("#vt");
@@ -132,7 +135,8 @@ function piirraVuodet(p, omat) {
   const valinta = luokat.some(([k]) => k === vtLuokka) ? vtLuokka : "kaikki";
   const nakyvat = luokat.filter(([k]) => valinta === "kaikki" || k === valinta);
   const { sarakkeet, vuodet } = vuositaulukko(omat.filter((x) => nakyvat.some(([k]) => k === tila.testi[x.testi].luokka)), tila.testi, p.syntymavuosi, [+omat[0].pvm.slice(0, 4), +omat.at(-1).pvm.slice(0, 4)]);
-  const ryhmat = nakyvat.map(([k, n]) => [n, sarakkeet.filter((t) => tila.testi[t].luokka === k)]);
+  const rv = sarakkeet.find((t) => VT_RVK.includes(t)); // rinnallevetojen yhteinen sarake
+  const ryhmat = nakyvat.map(([k, n]) => [n, sarakkeet.filter((t) => tila.testi[t].luokka === k && (!VT_RVK.includes(t) || t === rv))]);
   const alku = new Set(ryhmat.map(([, ts]) => ts[0]));
   const lk = (t) => `n${alku.has(t) ? " vt-alku" : ""}`;
   const jarj = ryhmat.flatMap(([, ts]) => ts);
@@ -141,12 +145,17 @@ function piirraVuodet(p, omat) {
     const muutos = s.muutos == null ? "" : `<span class="vt-muutos ${s.ero > 0 ? "pb" : s.ero < 0 ? "huono" : ""}" title="Verrattuna vuoteen ${s.edellinen}">${muotoileMuutos(s.muutos, t)}</span>`;
     return `<td class="${lk(t)}${s.ennatys ? " vt-ennatys" : ""}"${s.ennatys ? ' title="Oma ennätys"' : ""}><b>${muotoile(s.arvo, t)}</b>${muutos}</td>`;
   };
+  const rvSolu = (solut) => {
+    const os = VT_RV.filter(([k]) => solut[k]);
+    return os.length ? `<td class="${lk(rv)} vt-rv">${os.map(([k, m]) => { const s = solut[k];
+      return `<div class="${s.ennatys ? "vt-ennatys" : ""}"${s.ennatys ? ' title="Oma ennätys"' : ""}><b>${muotoile(s.arvo, k)}</b><span class="vt-merkki">${m}</span>${s.muutos == null ? "" : `<span class="vt-muutos ${s.ero > 0 ? "pb" : s.ero < 0 ? "huono" : ""}" title="Verrattuna vuoteen ${s.edellinen}, ${m}">${muotoileMuutos(s.muutos, k)}</span>`}</div>`; }).join("")}</td>` : solu(rv);
+  };
   el.innerHTML = `<h2>Kehitys vuosittain</h2>
     ${luokat.length > 1 ? `<div class="chipit" style="margin-bottom:10px">${[["kaikki", "Kaikki"], ...luokat].map(([k, n]) => `<button class="chip" data-vt="${k}" aria-pressed="${k === valinta}">${n}</button>`).join("")}</div>` : ""}
     <div class="taulu-wrap vt" tabindex="0" role="region" aria-label="Vuosittaiset tulokset, selaa sivusuunnassa"><table>
       <thead><tr class="vt-luokat"><th class="vt-vuosi"></th>${ryhmat.map(([n, ts]) => `<th class="vt-alku" colspan="${ts.length}"><span>${n}</span></th>`).join("")}</tr>
-      <tr><th class="vt-vuosi">${p.syntymavuosi ? "Ikä" : "Vuosi"}</th>${jarj.map((t) => `<th class="${lk(t)}">${esc(t === "nok_30m" ? "9×30 m, keskiarvo" : tila.testi[t].nimi.replace(/^Edustuksen lyöntitesti: /, "Lyöntitesti: "))}<small>${esc(tila.testi[t].yksikko)}</small></th>`).join("")}</tr></thead>
-      <tbody>${vuodet.map((v) => `<tr><th class="vt-vuosi" scope="row">${v.ika != null ? `<b>${v.ika} v</b><span>${v.vuosi}</span>` : `<b>${v.vuosi}</b>`}</th>${jarj.map((t) => solu(t, v.solut[t])).join("")}</tr>`).join("")}</tbody></table></div>
+      <tr><th class="vt-vuosi">${p.syntymavuosi ? "Ikä" : "Vuosi"}</th>${jarj.map((t) => `<th class="${lk(t)}">${esc(t === rv ? "Rinnalleveto" : t === "nok_30m" ? "9×30 m, keskiarvo" : tila.testi[t].nimi.replace(/^Edustuksen lyöntitesti: /, "Lyöntitesti: "))}<small>${esc(tila.testi[t].yksikko)}</small></th>`).join("")}</tr></thead>
+      <tbody>${vuodet.map((v) => `<tr><th class="vt-vuosi" scope="row">${v.ika != null ? `<b>${v.ika} v</b><span>${v.vuosi}</span>` : `<b>${v.vuosi}</b>`}</th>${jarj.map((t) => (t === rv ? rvSolu(v.solut) : solu(t, v.solut[t]))).join("")}</tr>`).join("")}</tbody></table></div>
     <p class="vihje">${p.syntymavuosi ? "Paras tulos kussakin iässä (ikä = vuosi – syntymävuosi)." : "Vuoden paras tulos."} Pieni luku on muutos edelliseen vuoteen, jolta testistä on tulos: vihreä = parani, punainen = heikkeni. Keltainen = oma ennätys. Viiva = ei tulosta.</p>`;
   $$("[data-vt]", el).forEach((b) => (b.onclick = () => { vtLuokka = b.dataset.vt; piirraVuodet(p, omat); $(`[data-vt="${vtLuokka}"]`, el)?.focus(); }));
 }

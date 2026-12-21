@@ -3518,3 +3518,6 @@ button.linkki:hover { color: var(--red); }
 .cv-kentat input { width: 100%; }
 .cv-esikatselu canvas { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 @media (max-width: 860px) { .cv-sivu { grid-template-columns: minmax(0, 1fr); } }
+.vt td.vt-rv > div + div { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line-2); }
+.vt td .vt-merkki { display: block; font: 500 12px/1.3 var(--text); color: var(--ink-2); }
+.vt td .vt-ennatys b { color: var(--kpl); }

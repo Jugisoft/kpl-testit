@@ -4,11 +4,11 @@ import { vuositaulukko } from "./vuositaulukkoydin.js";
 export const MAX_TESTIT = 9;
 const MAX_IAT = 6;
 const LYHYT = { "30m": "30 m", "10m": "10 m", nok_30m: "9×30 m, keskiarvo", cooper: "Cooper", leuat_lisapaino_kg: "Leuanveto lisäpaino", leuat_toistot: "Leuanveto toistot",
-  rinnalleveto_3_kg: "Rinnalleveto 3 toistoa", rinnalleveto_2_kg: "Rinnalleveto 2 toistoa", rinnalleveto_kg: "Rinnalleveto maksimi", rinnalleveto_polvilta_kg: "Rinnalleveto polvilta",
+  rinnalleveto_3_kg: "Rinnalleveto 3 sarja", rinnalleveto_2_kg: "Rinnalleveto 2 sarja", rinnalleveto_kg: "Rinnalleveto maksimi", rinnalleveto_polvilta_kg: "Rinnalleveto polvilta",
   maastaveto_kg: "Maastaveto trap bar", kuntopallo_jvt_3kg: "Kuntopallo taakse 3 kg", dynaaminen_hyppy: "Dynaaminen hyppy", nap: "" };
 export const testinNimi = (T) => LYHYT[T.koodi] || T.nimi.replace(/^Edustuksen lyöntitesti: /, "Lyöntitesti: ");
 // Oletustestit tärkeysjärjestyksessä; loput saa valita itse
-const OLETUS = ["lyonti", "heitto_vauhti", "30m", "10m", "heitto_paikalta", "cooper", "tasatassut", "rinnalleveto_3_kg", "leuat_lisapaino_kg", "maastaveto_kg", "kyykky_kg", "penkki_kg", "rinnalleveto_kg", "kuntopallo_taakse_2kg", "kuntopallo_eteen_2kg", "kuntopallo_jvt_3kg", "leuat_toistot"];
+const OLETUS = ["lyonti", "heitto_vauhti", "30m", "10m", "heitto_paikalta", "cooper", "tasatassut", "rinnalleveto_kg", "rinnalleveto_3_kg", "leuat_lisapaino_kg", "maastaveto_kg", "kyykky_kg", "penkki_kg", "kuntopallo_taakse_2kg", "kuntopallo_eteen_2kg", "kuntopallo_jvt_3kg", "leuat_toistot"];
 export const oletusTestit = (koodit) => OLETUS.filter((t) => koodit.includes(t)).slice(0, MAX_TESTIT);
 
 const SUMMAT = ["O", "K", "L", "T", "KL", "KLY", "KL0", "KL1", "KL2", "KL3", "KLY0", "KLY1", "KLY2", "KLY3"];

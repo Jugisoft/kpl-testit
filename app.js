@@ -111,6 +111,10 @@ const onVastustaja = (p) => /^\/(vp\/|kortti)/.test(p) || /^\/muistio\/(vastusta
 // 28.11.2026: Kehittyneet (eniten parantaneet) vain valmennukselle; pelaajien valikosta poistetaan valikko()-funktiossa
 const KEHITTYNEET = ["Kehittyneet", "#/kehittyneet", (p) => /^\/kehittyneet/.test(p)];
 // [teksti, osoite, kuvake, aktiivinen]
+// 21.12.2026 (Jugi): valmennukselle Pelaajakortit suoraan päävalikkoon, ei Testien alla (pelaajille ennallaan)
+const onPelaajakortti = (p) => /^\/(pelaajat$|pelaaja\/|cv\/)/.test(p);
+const PELAAJAKORTIT = ["Pelaajakortit", "#/pelaajat", "oma", onPelaajakortti];
+const testitIlmanKortteja = (l) => l.map((x) => (x[0] !== "Testit" ? x : [x[0], x[1], x[2], (p, r) => r?.osio === "testit" && !onPelaajakortti(p), x[4].filter((y) => y[1] !== "#/pelaajat")]));
 const RYHMAT = [
   [null, [["Keskus", "#/", "koti", (p) => p === "/"]]],
   ["Oma harjoittelu", [
@@ -130,7 +134,7 @@ const RYHMAT = [
       ["Muistio", "#/muistio/KPL/yleiskuva", (p) => /^\/(muistio|huomio)/.test(p)],
       ["Sisäpelin lyönnit", "#/sisapeli", (p) => /^\/sisapeli/.test(p)]]],
     ["Vastustajat", "#/muistio/vastustajat", "vastustajat", onVastustaja],
-    ["Pelikirja", "pelikirja.html?v=20261221-7", "pelikirja", () => false],
+    ["Pelikirja", "pelikirja.html?v=20261221-9", "pelikirja", () => false],
   ]],
   ["Analyysi", [
     ["Analyysi", "#/analyysi", "analyysi", (p) => p === "/analyysi"],
@@ -208,7 +212,7 @@ function valikko() {
     ["Viikkokooste", "#/kooste", (p) => /^\/kooste/.test(p)],
     ["Tavoiteseuranta", "#/seuranta", (p) => /^\/seuranta/.test(p)],
     ["Lyöntiseuranta", "#/lyonnit/seuranta", (p) => /^\/lyonnit\/seuranta/.test(p)]]];
-  if (tila.psu) return [[...RYHMAT_PSU.map(([o, l]) => [o, [...l, TREENIT, OHJELMAT, TREENIKESKUS]]), ["Valmennus", [HUONE]]], [ALAPALKKI_PSU[0], ["Huone", "#/huone", "huone"], ...ALAPALKKI_PSU.slice(1, 3)]];
+  if (tila.psu) return [[...RYHMAT_PSU.map(([o, l]) => [o, [PELAAJAKORTIT, ...testitIlmanKortteja(l), TREENIT, OHJELMAT, TREENIKESKUS]]), ["Valmennus", [HUONE]]], [ALAPALKKI_PSU[0], ["Huone", "#/huone", "huone"], ...ALAPALKKI_PSU.slice(1, 3)]];
   const ryhmat = RYHMAT.map(([o, l]) => [o, [...l]]);
   if (!(tila.valmennus || tila.admin)) ryhmat.forEach((r) => (r[1] = r[1].map((x) => (Array.isArray(x[4]) ? [...x.slice(0, 4), x[4].filter((y) => y !== KEHITTYNEET)] : x))));
   const pelaajaRooli = tila.omaPelaaja || tila.spPelaaja;   // pelaajatunnus näkee Oma Keskuksen aina (liittämätön saa ohjeen)
@@ -220,6 +224,8 @@ function valikko() {
   ryhmat[0][1].push(TALVI);   // 25.11.2026: Talvisuper oma välisivu ennen Oma harjoittelua (miehet ja valmennus)
   // 28.11.2026: valmentajan työkalut aina Valmentajien huoneessa (aiemmin katosivat, jos tunnukseen oli liitetty pelaaja)
   if (tila.ohjaaja) {
+    ryhmat.forEach((r) => (r[1] = testitIlmanKortteja(r[1])));
+    ryhmat[0][1].splice(1, 0, PELAAJAKORTIT);   // heti Keskuksen jälkeen
     const i = ryhmat.findIndex(([o]) => o === "Valmennus");
     const [valmennus] = ryhmat.splice(i, 1);
     valmennus[1].unshift(HUONE);

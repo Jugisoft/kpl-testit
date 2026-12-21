@@ -1169,7 +1169,7 @@ td.n.kt-ei { font-style: normal; }
 .oh-ryhma[hidden] { display: none; }
 
 /* ===== Sivupalkki (16.10.2026) – korvaa yläpalkin ===== */
-.sivupalkki { position: fixed; inset: 0 auto 0 0; width: 236px; z-index: 30; display: flex; flex-direction: column; gap: 18px; padding: 18px 12px 14px; background: rgba(15,14,13,.96); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; }
+.sivupalkki { position: fixed; inset: 0 auto 0 0; width: 264px; z-index: 30; display: flex; flex-direction: column; gap: 18px; padding: 18px 12px 14px; background: rgba(15,14,13,.96); border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; }
 .sivupalkki .brand { padding: 0 8px 4px; }
 #nav { display: flex; flex-direction: column; gap: 14px; flex: 1; overflow: visible; }
 .nav-ryhma { display: flex; flex-direction: column; gap: 2px; }
@@ -1189,7 +1189,7 @@ td.n.kt-ei { font-style: normal; }
 .sivupalkki .kayttaja button .ikoni { width: 15px; height: 15px; }
 .sivupalkki .kayttaja button:hover { color: var(--ink); border-color: var(--ink-3); }
 body:not(.kirjautunut) .sivupalkki #nav { display: none; }
-body.kirjautunut main { margin-left: 236px; }
+body.kirjautunut main { margin-left: 264px; }
 body.kirjautunut main { max-width: none; margin-right: 0; padding-inline: clamp(20px, 3vw, 44px); }
 body.kirjautunut main > * { max-width: 1320px; }
 body:not(.kirjautunut) .sivupalkki { display: none; }
@@ -3521,3 +3521,10 @@ button.linkki:hover { color: var(--red); }
 .vt td.vt-rv > div + div { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line-2); }
 .vt td .vt-merkki { display: block; font: 500 12px/1.3 var(--text); color: var(--ink-2); }
 .vt td .vt-ennatys b { color: var(--kpl); }
+
+/* Sivupalkki (21.12.2026): merkkiluvulle tilaa myös, kun valikossa on vierityspalkki */
+#nav a.nav-linkki > span { min-width: 0; flex: 0 1 auto; }
+#nav a.nav-linkki > b { flex: none; }
+#nav a.nav-linkki:has(> .nav-merkki) { gap: 9px; }
+.sivupalkki .kayttaja { flex-wrap: wrap; justify-content: flex-start; }
+.sivupalkki .k-nimi { flex: 1 0 100%; order: -1; white-space: nowrap; }

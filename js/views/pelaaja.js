@@ -2,6 +2,7 @@
 import { tila, nimi, lataaTulokset } from "../db.js";
 import { LUOKAT } from "./testit.js";
 import { ika, PROFIILIT } from "../kuormaydin.js";
+import { vuositaulukko } from "../vuositaulukkoydin.js";
 import { $, $$, esc, muotoile, muotoileMuutos, pvm, pvmLyhyt, kausi, paras, parannus, parhaatTulokset, juoksutYhteen, testiParhaat, kuva, mediaani, keskiarvo, hajonta, piirra, vari, mittari, miniPylvaat, liukuvari } from "../util.js";
 
 const PROFIILI = ["30m", "10m", "lentava20", "nok_30m", "cooper", "heitto_paikalta", "heitto_vauhti", "lyonti"];
@@ -70,6 +71,8 @@ export async function nayta(main, id) {
     <div class="paneeli"><div class="kaavio"><canvas id="kehitys"></canvas></div></div>
     <p class="vihje">Katkoviiva on saman ikäluokan mediaani kullakin testikerralla.</p>
 
+    ${omat.length ? `<section id="vt" aria-label="Kehitys vuosittain"></section>` : ""}
+
     ${profiili ? `<h2>Profiili talvella ${profiili.kausi}</h2>
     <p class="pieni">T-pisteet verrattuna ${profiili.vertailu}: 50 on keskitaso, 60 selvästi keskitason yläpuolella. Juoksuissa (myös 9×30 m keskiarvossa) nopeampi aika ja Cooperissa pidempi matka antaa enemmän pisteitä. Jos testiä ei ole tältä talvelta, mukana on edellisen talven tulos (kausi suluissa).</p>
     <div class="rivi" style="align-items:stretch">
@@ -104,6 +107,7 @@ export async function nayta(main, id) {
   }
   if (valittu) kaavio();
 
+  if (omat.length) piirraVuodet(p, omat);
   piirraVertailu(p, kaikki);
   kytkeValitsin();
 
@@ -115,6 +119,34 @@ export async function nayta(main, id) {
     ] },
     options: { maintainAspectRatio: false, scales: { r: { suggestedMin: 20, suggestedMax: 80, grid: { color: "rgba(245,168,0,.12)" }, angleLines: { color: "rgba(245,168,0,.12)" }, pointLabels: { color: vari("--ink-2"), font: { size: 13 } }, ticks: { stepSize: 10, backdropColor: "transparent", color: vari("--ink-3") } } } },
   });
+}
+
+// Kehitys vuosittain (21.12.2026, Jugi): vuosi ja ikä riveinä, testit luokittain sarakkeina, vuoden paras tulos.
+const VT_LUOKAT = [["nopeus", "Nopeus"], ["voima", "Heitto ja lyönti"], ["fysiikka", "Voima ja kestävyys"], ["lajitaito", "Lajitaito"]];
+let vtLuokka = "kaikki";
+function piirraVuodet(p, omat) {
+  const el = $("#vt");
+  const luokat = VT_LUOKAT.filter(([k]) => omat.some((x) => tila.testi[x.testi].luokka === k));
+  const valinta = luokat.some(([k]) => k === vtLuokka) ? vtLuokka : "kaikki";
+  const nakyvat = luokat.filter(([k]) => valinta === "kaikki" || k === valinta);
+  const { sarakkeet, vuodet } = vuositaulukko(omat.filter((x) => nakyvat.some(([k]) => k === tila.testi[x.testi].luokka)), tila.testi, p.syntymavuosi);
+  const ryhmat = nakyvat.map(([k, n]) => [n, sarakkeet.filter((t) => tila.testi[t].luokka === k)]);
+  const alku = new Set(ryhmat.map(([, ts]) => ts[0]));
+  const lk = (t) => `n${alku.has(t) ? " vt-alku" : ""}`;
+  const jarj = ryhmat.flatMap(([, ts]) => ts);
+  const solu = (t, s) => {
+    if (!s) return `<td class="${lk(t)} vt-tyhja">–</td>`;
+    const muutos = s.muutos == null ? "" : `<span class="vt-muutos ${s.ero > 0 ? "pb" : s.ero < 0 ? "huono" : ""}" title="Verrattuna vuoteen ${s.edellinen}">${muotoileMuutos(s.muutos, t)}</span>`;
+    return `<td class="${lk(t)}${s.ennatys ? " vt-ennatys" : ""}"${s.ennatys ? ' title="Oma ennätys"' : ""}><b>${muotoile(s.arvo, t)}</b>${muutos}</td>`;
+  };
+  el.innerHTML = `<h2>Kehitys vuosittain</h2>
+    ${luokat.length > 1 ? `<div class="chipit" style="margin-bottom:10px">${[["kaikki", "Kaikki"], ...luokat].map(([k, n]) => `<button class="chip" data-vt="${k}" aria-pressed="${k === valinta}">${n}</button>`).join("")}</div>` : ""}
+    <div class="taulu-wrap vt" tabindex="0" role="region" aria-label="Vuosittaiset tulokset, selaa sivusuunnassa"><table>
+      <thead><tr class="vt-luokat"><th class="vt-vuosi"></th>${ryhmat.map(([n, ts]) => `<th class="vt-alku" colspan="${ts.length}"><span>${n}</span></th>`).join("")}</tr>
+      <tr><th class="vt-vuosi">Vuosi</th>${jarj.map((t) => `<th class="${lk(t)}">${esc(t === "nok_30m" ? "9×30 m, keskiarvo" : tila.testi[t].nimi.replace(/^Edustuksen lyöntitesti: /, "Lyöntitesti: "))}<small>${esc(tila.testi[t].yksikko)}</small></th>`).join("")}</tr></thead>
+      <tbody>${vuodet.map((v) => `<tr><th class="vt-vuosi" scope="row"><b>${v.vuosi}</b>${v.ika != null ? `<span>${v.ika} v</span>` : ""}</th>${jarj.map((t) => solu(t, v.solut[t])).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="vihje">Vuoden paras tulos. Pieni luku on muutos edelliseen vuoteen, jolta testistä on tulos: vihreä = parani, punainen = heikkeni. Keltainen = oma ennätys.${p.syntymavuosi ? " Ikä = vuosi – syntymävuosi." : ""}</p>`;
+  $$("[data-vt]", el).forEach((b) => (b.onclick = () => { vtLuokka = b.dataset.vt; piirraVuodet(p, omat); $(`[data-vt="${vtLuokka}"]`, el)?.focus(); }));
 }
 
 function laskeProfiili(p, kaikki) {

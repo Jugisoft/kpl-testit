@@ -3489,3 +3489,22 @@ button.linkki:hover { color: var(--red); }
 .sp-poista { border-color: rgba(245,168,0,.6); color: var(--kpl); }
 .sp-tyhjenna { background: none; border: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; padding: 4px 6px; }
 .sp-tyhjenna:hover { color: var(--ink); }
+
+/* Kehitys vuosittain (pelaajakortti, 21.12.2026) */
+.taulu-wrap.vt { width: fit-content; max-width: 100%; }
+.vt table { width: auto; }
+.vt th { position: static; vertical-align: bottom; }
+.vt thead th.n { white-space: normal; min-width: 92px; max-width: 124px; line-height: 1.25; font-size: 13px; }
+.vt thead small { display: block; font-weight: 500; font-size: 12px; color: var(--ink-3); }
+.vt .vt-luokat th { padding-bottom: 2px; border-bottom: 0; color: var(--kpl); font-size: 13px; }
+.vt .vt-luokat th span { position: sticky; left: 88px; }
+.vt th.vt-vuosi { position: sticky; left: 0; z-index: 2; min-width: 76px; background: var(--surface-2); border-right: 1px solid var(--line); vertical-align: middle; }
+.vt tbody .vt-vuosi b { display: block; font: 700 20px/1.1 var(--num); color: var(--ink); }
+.vt tbody .vt-vuosi span { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.vt .vt-alku:not(.vt-vuosi + .vt-alku) { border-left: 1px solid var(--line); }
+.vt td.n { vertical-align: top; }
+.vt td b { display: block; font: 600 20px/1.1 var(--num); }
+.vt td .vt-muutos { font-size: 14px; color: var(--ink-3); }
+.vt td .vt-muutos.pb { color: var(--green); } .vt td .vt-muutos.huono { color: #ff8f86; }
+.vt td.vt-ennatys b { color: var(--kpl); }
+.vt td.vt-tyhja { color: var(--ink-3); vertical-align: middle; }

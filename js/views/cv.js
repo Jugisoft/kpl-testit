@@ -22,7 +22,11 @@ async function haePelaajakuva(url) {
   if (!t) return null;
   try {
     const { data } = await sb.auth.getSession();
-    const r = await fetch(`${SUPABASE_URL}/functions/v1/pelaajakuva?t=${encodeURIComponent(t)}`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${data?.session?.access_token || SUPABASE_KEY}` } });
+    const hae = (n) => fetch(`${SUPABASE_URL}/functions/v1/pelaajakuva?t=${encodeURIComponent(n)}`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${data?.session?.access_token || SUPABASE_KEY}` } });
+    // tarkempi 500 px:n kuva ensin, jotta kuva on terävä myös tulostettuna
+    const iso = t.replace("-maxWidth125.", "-maxWidth500.");
+    let r = await hae(iso);
+    if (!r.ok && iso !== t) r = await hae(t);
     if (!r.ok) return null;
     const u = URL.createObjectURL(await r.blob()), k = await lataaKuva(u);
     URL.revokeObjectURL(u); return k;

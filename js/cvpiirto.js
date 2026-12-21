@@ -104,7 +104,7 @@ export function piirraCv(canvas, { nimi, tiedot, yhteys, kuva, logo, malli, pvm,
 
   const kaksi = pelirivit && malli.lyojana, pelitY = y;
   if (pelirivit) {
-    const k = malli.kaudet, pr = kaksi ? L + 112 : R, rh = Math.max(4.6, Math.min(7.1, (282 - y - 9.5) / pelirivit)), fs = Math.min(11.8, rh * 1.72), a0 = k.at(-1).kausi, b0 = k[0].kausi;
+    const k = malli.kaudet, pr = kaksi ? L + 112 : R, rh = Math.max(4.6, Math.min(7.1, (280.5 - y - 9.5) / pelirivit)), fs = Math.min(11.8, rh * 1.72), a0 = k.at(-1).kausi, b0 = k[0].kausi;
     otsikko(`Pelit ${a0 === b0 ? a0 : `${a0}–${b0}`}`, k.some((q) => q.rivit.some((r) => r.miehet)) ? "lihavoitu = miesten sarja" : "", L, y); y += 7;
     const sar = [["KL%", 0], ["YHT", 18], ["T", 28], ["K+L", 36.5], ["O", 49]];
     t("Sarja", L + 15.5, y, "400 PO", 7.4, H1); sar.forEach(([n, d]) => t(n, pr - 1.5 - d, y, "400 PO", 7.4, H1, "right"));
@@ -124,28 +124,32 @@ export function piirraCv(canvas, { nimi, tiedot, yhteys, kuva, logo, malli, pvm,
   }
   if (malli.lyojana) {
     const { d, kausi, rooli } = malli.lyojana, lx = kaksi ? L + 120 : L, lr = kaksi ? R : L + 90;
-    let ly = pelitY; const rh = Math.min(12.2, (282 - pelitY - 26) / 4);
-    otsikko(`Lyöjänä ${kausi}`, "", lx, ly); ly += 4;
+    let ly = pelitY; const rh = Math.min(12.2, (280.5 - pelitY - 38) / 4);
+    otsikko(`Lyöjänä ${kausi}`, "", lx, ly); t("Onnistumisprosentti tilanteittain", lx, ly + 4.6, "400 PO", 8.4, H2); ly += 7.4;
     [["0-tilanne", "kentälle pääsy"], ["1-tilanne", "purku ykköseltä"], ["2-tilanne", "purku kakkoselta"], ["3-tilanne", "kotiutus"]].forEach(([a, b], i) => {
       const n = d[`KLY${i}`], o = d[`KL${i}`], pc = n ? (100 * o) / n : null;
       viiva(lx, lr, ly);
       t(a, lx, ly + rh * 0.45, "700 BC", 11.5); t(b, lx, ly + rh * 0.45 + 3.6, "400 PO", 7.2, H2);
-      const px = lx + 28, pw = lr - px - 16;
+      const px = lx + 28, pw = lr - px - 20;
       laatikko(px, ly + rh / 2 - 1.6, pw, 3.2, "#EFE9DD", 1); if (pc >= 5) laatikko(px, ly + rh / 2 - 1.6, (pw * pc) / 100, 3.2, K, 1);
-      t(pc == null ? "–" : `${Math.round(pc)} %${n < 10 ? "*" : ""}`, lr, ly + rh * 0.45, "700 BC", 13, M, "right"); t(`${o}/${n}`, lr, ly + rh * 0.45 + 3.6, "400 PO", 7.2, H2, "right");
+      t(pc == null ? "–" : `${Math.round(pc)} %${n < 10 ? "*" : ""}`, lr, ly + rh * 0.45, "700 BC", 13, M, "right"); t(`${o}/${n} yritystä`, lr, ly + rh * 0.45 + 3.6, "400 PO", 7.2, H2, "right");
       ly += rh;
     });
-    const syy = rivita(`${rooli.syy[0].toUpperCase()}${rooli.syy.slice(1)}. KL% ${luku((100 * d.KL) / d.KLY, 1)} (${d.KL}/${d.KLY}).`, "400 PO", 7.4, lr - lx - 7);
-    laatikko(lx, ly + 1.5, lr - lx, 9 + syy.length * 3.6, M, 2);
-    t(rooli.nimi, lx + 3.5, ly + 7.3, "italic 700 BC", 14, K);
-    syy.forEach((q, i) => t(q, lx + 3.5, ly + 11.4 + i * 3.6, "400 PO", 7.4, "#fff"));
+    // Rooli ja yritysten jakauma: eri asia kuin onnistumisprosentti, siksi oma otsikko (21.12.2026, Jugi)
+    laatikko(lx, ly + 1.5, lr - lx, 26.5, M, 2);
+    { const w = t("Rooli: ", lx + 3.5, ly + 7.3, "italic 700 BC", 14, "#fff"); t(rooli.nimi, lx + 3.5 + w, ly + 7.3, "italic 700 BC", mahtuu(rooli.nimi, "italic 700 BC", 14, lr - lx - 7 - w), K); }
+    t("Tilanteiden osuus kaikista yrityksistä", lx + 3.5, ly + 11.6, "400 PO", 7.4, "#CBC3B6");
+    const os = [0, 1, 2, 3].map((n) => d[`KLY${n}`] / d.KLY), suurin = Math.max(...os), ow = (lr - lx - 7) / 4;
+    os.forEach((o, n) => { t(`${Math.round(100 * o)} %`, lx + 3.5 + n * ow, ly + 17.4, "700 BC", 13, o === suurin ? K : "#fff"); t(`${n}-tilanne`, lx + 3.5 + n * ow, ly + 20.6, "400 PO", 6.8, "#CBC3B6"); });
+    t(`Yhteensä onnistui ${luku((100 * d.KL) / d.KLY, 1)} % yrityksistä (${d.KL}/${d.KLY})`, lx + 3.5, ly + 25.4, "400 PO", 7.4, "#fff");
   }
 
   // Alaosa
   const peli = pelirivit || malli.lyojana;
-  if (peli) t("O ottelut · K+L kunnarit ja lyödyt · T tuodut · YHT yhteensä · KL% kärkilyöntiprosentti · * alle 10 yritystä", L, 287.4, "400 PO", 6.8, H2);
-  t(`Testit: KPL Keskus.${peli ? ` Pelitilastot: pesistulokset.fi${tilastoPvm ? `, päivitetty ${tilastoPvm}` : ""}.` : ""}`, L, 291, "400 PO", 6.8, H2);
-  t(`KPL Keskus · ${pvm}`, R, 291, "400 PO", 6.8, H2, "right");
+  if (peli) t("O ottelut · K+L kunnarit ja lyödyt · T tuodut · YHT yhteensä · KL% onnistuneet kärkilyönnit yrityksistä · * alle 10 yritystä", L, 285.4, "400 PO", 6.8, H2);
+  if (malli.lyojana) t("Tilanteen numero = pesä, jolta kärkietenijä lähtee. 0-tilanteessa lyöjä pyrkii itse kentälle, 3-tilanteessa etenijä lyödään kotiin.", L, 288.4, "400 PO", 6.8, H2);
+  t(`Testit: KPL Keskus.${peli ? ` Pelitilastot: pesistulokset.fi${tilastoPvm ? `, päivitetty ${tilastoPvm}` : ""}.` : ""}`, L, 291.4, "400 PO", 6.8, H2);
+  t(`KPL Keskus · ${pvm}`, R, 291.4, "400 PO", 6.8, H2, "right");
 }
 
 /** Yhden sivun A4-PDF, jossa canvas on JPEG-kuvana. */

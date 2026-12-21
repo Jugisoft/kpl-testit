@@ -28,3 +28,10 @@ test("yhden vuoden testi: ei ennätyskorostusta; tuntematon testi ja syntymävuo
   assert.equal(vuodet[0].ika, null);
   assert.deepEqual(vuositaulukko([], T), { sarakkeet: [], vuodet: [] });
 });
+
+test("väli: tyhjät vuodet näkyvät riveinä, muutos lasketaan niiden yli", () => {
+  const { vuodet } = vuositaulukko([r("juoksu", "2024-03-01", 4.3), r("juoksu", "2026-03-01", 4.2)], T, 2008, [2023, 2026]);
+  assert.deepEqual(vuodet.map((v) => v.ika), [15, 16, 17, 18]);
+  assert.deepEqual(vuodet[2].solut, {});
+  assert.equal(vuodet[3].solut.juoksu.edellinen, 2024);
+});

@@ -148,9 +148,11 @@ function viikkoPylvaat(kirjaukset) {
 
 // 4.12.2026 (Jugi): lyöntityyppien kooste – lajeittainen jakauma, vaikka lajille ei olisi missiota.
 // Kovat / pienet samalla jaolla kuin missioissa ja viikkopylväissä. Jakso muistetaan sivujen välillä.
-const TYYPPIJAKSOT = [["4vk", "4 viikkoa"], ["12vk", "12 viikkoa"], ["kaikki", "Kaikki"]];
-let tyyppiJakso = "4vk";
-const tyyppiAlku = (j) => (j === "4vk" ? lisaaPv(tanaan(), -27) : j === "12vk" ? lisaaPv(maanantai(tanaan()), -77) : "");
+// 22.12.2026 (Jugi): oletuksena koko syys-/talvikausi 1.10. alkaen
+const TYYPPIJAKSOT = [["4vk", "4 viikkoa"], ["12vk", "12 viikkoa"], ["kausi", "Kausi 1.10. alkaen"], ["kaikki", "Kaikki"]];
+let tyyppiJakso = "kausi";
+const tyyppiAlku = (j) => (j === "4vk" ? lisaaPv(tanaan(), -27) : j === "12vk" ? lisaaPv(maanantai(tanaan()), -77) : j === "kausi" ? KAUSI_ALKU : "");
+const jaksoNimi = () => (TYYPPIJAKSOT.find(([k]) => k === tyyppiJakso) || [, ""])[1];
 function lyontityypit(kirjaukset, otsikko = "Lyöntityypit", selite = "") {
   const r = lajiKooste(kirjaukset, onPieni, tyyppiAlku(tyyppiJakso));
   const max = Math.max(1, ...[...r.kovat.lajit, ...r.pienet.lajit].map((x) => x.maara));
@@ -415,9 +417,9 @@ async function seuranta(main) {
     const omat = kirjaukset.filter((k) => k.omistaja === e);
     const ms = missiot.filter((m) => m.omistaja === e && !m.arkistoitu).map((m) => ({ m, s: laske(m, kirjaukset) }));
     // 22.12.2026 (Jugi): yksi rivi per pelaaja, kovat ja pienet ensin; erittely pelaajan sivulla
-    const v4 = omat.filter((k) => k.pvm > raja4), kk = omat.filter((k) => k.pvm >= KAUSI_ALKU), summa = (a) => a.reduce((s, k) => s + k.maara, 0);
-    const kovat4 = summa(v4.filter((k) => !onPieni(k.laji))), vk4 = summa(v4);
-    return { e, nimi: kirjoittajanNimi(e) || e.split("@")[0], ms, vk4, kovat4, pienet4: vk4 - kovat4, kausi: summa(kk), kovatK: summa(kk.filter((k) => !onPieni(k.laji))), viim: omat[0]?.pvm };
+    const ja = omat.filter((k) => k.pvm >= tyyppiAlku(tyyppiJakso)), summa = (a) => a.reduce((s, k) => s + k.maara, 0);
+    const jkovat = summa(ja.filter((k) => !onPieni(k.laji))), jyht = summa(ja);
+    return { e, nimi: kirjoittajanNimi(e) || e.split("@")[0], ms, vk4: summa(omat.filter((k) => k.pvm > raja4)), kausi: summa(omat.filter((k) => k.pvm >= KAUSI_ALKU)), jyht, jkovat, jpienet: jyht - jkovat, viim: omat[0]?.pvm };
   }).sort((a, b) => a.nimi.localeCompare(b.nimi, "fi"));
   // 4.12.2026: lyöntityypit koko valitulle ryhmälle
   const valitut = new Set(henkilot);
@@ -435,21 +437,25 @@ async function seuranta(main) {
       <div class="kpi"><div class="otsikko">Lyönnit, 4 viikkoa</div><div class="arvo">${luku(rivit.reduce((s, r) => s + r.vk4, 0))}</div></div>
       <div class="kpi"><div class="otsikko">Lyönnit, ${KAUSI_TXT}</div><div class="arvo">${luku(rivit.reduce((s, r) => s + r.kausi, 0))}</div></div>
     </div>
-    ${rivit.length ? `<div class="taulu-wrap"><table class="ly-seuranta ly-pelaajat"><thead><tr><th>Pelaaja</th><th class="n"><span class="ly-sel-kova" aria-hidden="true"></span>Kovat</th><th class="n"><span class="ly-sel-pieni" aria-hidden="true"></span>Pienet</th><th style="min-width:150px">Kovat / pienet, 4 vk</th><th class="n">Yht. 4 vk</th><th class="n">${KAUSI_TXT}</th><th>Missiot</th><th>Viimeisin</th></tr></thead><tbody>
-      ${rivit.map((r) => { const kP = r.vk4 ? (100 * r.kovat4) / r.vk4 : 0, jal = r.ms.filter(({ s }) => !s.valmis && !s.paattynyt && s.ero < 0).length; return `<tr>
+    ${rivit.length ? `<div class="ly-tyypit-paa" style="margin:24px 0 10px"><h2>Pelaajat · ${esc(jaksoNimi())}</h2>
+      <div class="ly-aika" role="group" aria-label="Jakso">${TYYPPIJAKSOT.map(([k, n]) => `<button type="button" class="chip" data-pjakso="${k}" aria-pressed="${tyyppiJakso === k}">${n}</button>`).join("")}</div></div>
+      <div class="taulu-wrap"><table class="ly-seuranta ly-pelaajat"><thead><tr><th>Pelaaja</th><th class="n"><span class="ly-sel-kova" aria-hidden="true"></span>Kovat</th><th class="n"><span class="ly-sel-pieni" aria-hidden="true"></span>Pienet</th><th style="min-width:150px">Kovat / pienet</th><th class="n">Yhteensä</th><th>Missiot</th><th>Viimeisin</th></tr></thead><tbody>
+      ${rivit.map((r) => { const kP = r.jyht ? (100 * r.jkovat) / r.jyht : 0, jal = r.ms.filter(({ s }) => !s.valmis && !s.paattynyt && s.ero < 0).length; return `<tr>
         <td><a href="#/lyonnit/p/${encodeURIComponent(r.e)}">${esc(r.nimi)}</a></td>
-        <td class="n num">${luku(r.kovat4)}<div class="pieni">${r.vk4 ? Math.round(kP) + " %" : ""}</div></td>
-        <td class="n num">${luku(r.pienet4)}<div class="pieni">${r.vk4 ? 100 - Math.round(kP) + " %" : ""}</div></td>
-        <td>${r.vk4 ? `<div class="ly-jako" role="img" aria-label="Kovat ${Math.round(kP)} %, pienet ${100 - Math.round(kP)} %"><span class="ly-vk-kovat" style="width:${kP}%"></span><span class="ly-vk-pienet" style="width:${100 - kP}%"></span></div>` : `<span class="pieni">ei lyöntejä 4 vk</span>`}</td>
-        <td class="n num"><b>${luku(r.vk4)}</b></td>
-        <td class="n num">${luku(r.kausi)}<div class="pieni">${r.kausi ? `K ${luku(r.kovatK)} · P ${luku(r.kausi - r.kovatK)}` : ""}</div></td>
+        <td class="n num">${luku(r.jkovat)}<div class="pieni">${r.jyht ? Math.round(kP) + " %" : ""}</div></td>
+        <td class="n num">${luku(r.jpienet)}<div class="pieni">${r.jyht ? 100 - Math.round(kP) + " %" : ""}</div></td>
+        <td>${r.jyht ? `<div class="ly-jako" role="img" aria-label="Kovat ${Math.round(kP)} %, pienet ${100 - Math.round(kP)} %"><span class="ly-vk-kovat" style="width:${kP}%"></span><span class="ly-vk-pienet" style="width:${100 - kP}%"></span></div>` : `<span class="pieni">ei lyöntejä jaksolla</span>`}</td>
+        <td class="n num"><b>${luku(r.jyht)}</b></td>
         <td>${r.ms.length ? `${r.ms.length} ${r.ms.length === 1 ? "missio" : "missiota"}<div class="pieni">${jal ? `<span class="ly-tila heikko">${jal} jäljessä</span>` : `<span class="ly-tila hyva">aikataulussa</span>`}</div>` : `<span class="pieni">ei missiota</span>`}</td>
         <td>${r.viim ? pvm(r.viim) : "–"}</td>
       </tr>`; }).join("")}</tbody></table></div>
-      <p class="vihje">Kovat ja pienet = kirjatut lyönnit neljän viikon ajalta samalla jaolla kuin missioissa (pienet = Pienet, Näpy, Ohitus, Pieni 1-raja ja Pieni 2-raja; muut ovat kovia). ${KAUSI_TXT}: K = kovat, P = pienet. Lajeittainen erittely, missiot ja viikkojakauma aukeavat pelaajan nimestä.</p>`
+      <p class="vihje">Kovat ja pienet = kirjatut lyönnit valitulta jaksolta samalla jaolla kuin missioissa (pienet = Pienet, Näpy, Ohitus, Pieni 1-raja ja Pieni 2-raja; muut ovat kovia). Jakso koskee myös alla olevia lyöntityyppejä. Lajeittainen erittely, missiot ja viikkojakauma aukeavat pelaajan nimestä.</p>`
     : `<p class="tyhja">${kaikki.length ? "Tässä ryhmässä ei ole vielä kirjauksia." : "Kukaan ei ole vielä kirjannut lyöntejä."}</p>`}
     ${rivit.length ? lyontityypit(ryhmanKirjaukset, ryhmanOtsikko, `${rivit.length} pelaajaa`) + `<p class="vihje">Pelaajan oma jakauma: avaa pelaaja nimestä.</p>` : ""}`;
   kytkeTyypit(main, ryhmanKirjaukset, ryhmanOtsikko, `${rivit.length} pelaajaa`);
+  // sama jakso taulukossa ja lyöntityypeissä: kumpi tahansa valinta päivittää koko sivun
+  $$("[data-tjakso]", main).forEach((b) => (b.onclick = () => { tyyppiJakso = b.dataset.tjakso; seuranta(main); }));
+  $$("[data-pjakso]").forEach((b) => (b.onclick = () => { tyyppiJakso = b.dataset.pjakso; seuranta(main); }));
   $$("[data-ryhma]").forEach((b) => (b.onclick = () => {
     seurantaRyhma = b.dataset.ryhma;
     try { localStorage.setItem(RYHMA_AVAIN, seurantaRyhma); } catch { /* ohitetaan */ }

@@ -134,7 +134,7 @@ const RYHMAT = [
       ["Muistio", "#/muistio/KPL/yleiskuva", (p) => /^\/(muistio|huomio)/.test(p)],
       ["Sisäpelin lyönnit", "#/sisapeli", (p) => /^\/sisapeli/.test(p)]]],
     ["Vastustajat", "#/muistio/vastustajat", "vastustajat", onVastustaja],
-    ["Pelikirja", "pelikirja.html?v=20261222-4", "pelikirja", () => false],
+    ["Pelikirja", "pelikirja.html?v=20261222-5", "pelikirja", () => false],
   ]],
   ["Analyysi", [
     ["Analyysi", "#/analyysi", "analyysi", (p) => p === "/analyysi"],

@@ -8,7 +8,7 @@ import { kokoaCv, oletusTestit, testinNimi, MAX_TESTIT } from "../cvydin.js";
 import { piirraCv, pdfBlob, lataaFontit } from "../cvpiirto.js";
 
 export const saaCv = (id) => tila.ohjaaja || (!!id && id === tila.omaPelaaja);
-const OSIOT = [["kehitys", "Kehityskäyrät"], ["testit", "Testitaulukko"], ["pelit", "Pelit"], ["lyojana", "Lyöjänä"], ["kuva", "Kuva"]];
+const OSIOT = [["saavutukset", "Saavutukset"], ["kehitys", "Kehityskäyrät"], ["testit", "Testitaulukko"], ["pelit", "Pelit"], ["lyojana", "Lyöjänä"], ["kuva", "Kuva"]];
 const KENTAT = [["pelipaikka", "Pelipaikka", "esim. 2-vahti", 24], ["katisyys", "Kätisyys", "esim. oikea", 14], ["pituus", "Pituus (cm)", "esim. 183", 5], ["puhelin", "Puhelin", "", 20], ["sahkoposti", "Sähköposti", "", 50]];
 const avain = (id) => `kpl-cv-${id}`;
 const lue = (id) => { try { return JSON.parse(localStorage.getItem(avain(id)) || "null") || {}; } catch { return {}; } };
@@ -37,17 +37,19 @@ export async function nayta(main, id) {
   const p = tila.pelaaja[id];
   if (!p) throw new Error("Pelaajaa ei löytynyt.");
   if (!saaCv(id)) { main.innerHTML = `<p class="tyhja">CV:n voi ladata vain pelaaja itse tai valmennus.</p>`; return; }
-  const [tulokset, tilasto, , logo, profiilikuva] = await Promise.all([
+  const [tulokset, tilasto, , logo, profiilikuva, palk] = await Promise.all([
     lataaTulokset(),
     p.pesistulokset_id ? sb.from("tilastot").select("kausi,data,paivitetty").eq("tyyppi", "pelaaja").eq("vaihe", "kpl_kaikki").eq("ref_id", p.pesistulokset_id) : { data: [] },
     lataaFontit(), lataaKuva("img/kpl-logo-512.png"), haePelaajakuva(p.kuva_url),
+    p.pesistulokset_id ? sb.from("tilastot").select("data").eq("tyyppi", "pelaaja").eq("vaihe", "palkinnot").eq("kausi", 0).eq("ref_id", p.pesistulokset_id) : { data: [] },
   ]);
+  const palkinnot = palk.data?.[0]?.data?.rivit || [];
   if (tilasto.error) throw tilasto.error;
   const tilastot = tilasto.data || [];
   const rivit = testiParhaat(tulokset.filter((r) => r.pelaaja_id === id)).filter((x) => tila.testi[x.testi] && x.testi !== "lentava20");
   const kaikkiTestit = [...new Set(rivit.map((x) => x.testi))].sort((a, b) => tila.testi[a].jarjestys - tila.testi[b].jarjestys);
   const vanha = lue(id);
-  const v = { kentat: vanha.kentat || {}, osiot: { kehitys: true, testit: true, pelit: true, lyojana: true, kuva: true, ...vanha.osiot }, testit: (vanha.testit || oletusTestit(kaikkiTestit)).filter((t) => kaikkiTestit.includes(t)) };
+  const v = { kentat: vanha.kentat || {}, osiot: { saavutukset: true, kehitys: true, testit: true, pelit: true, lyojana: true, kuva: true, ...vanha.osiot }, testit: (vanha.testit || oletusTestit(kaikkiTestit)).filter((t) => kaikkiTestit.includes(t)) };
   let omaKuva = null, tiedosto = null, kierros = 0;
   const tnimi = `Pelaaja-CV ${nimi(p)}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w .-]/g, "") + ".pdf";
   const osaaJakaa = (() => { try { return !!navigator.canShare?.({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }); } catch { return false; } })();
@@ -76,7 +78,7 @@ export async function nayta(main, id) {
     $$("#cv-lataa, #cv-jaa").forEach((b) => (b.disabled = true));
     if ($("#cv-lkm")) $("#cv-lkm").textContent = `${v.testit.length}/${MAX_TESTIT}`;
     const k = Object.fromEntries(Object.entries(v.kentat).map(([a, b]) => [a, (b || "").trim()]));
-    const malli = kokoaCv({ p, rivit, testit: tila.testi, tilastot, v, rooli });
+    const malli = kokoaCv({ p, rivit, testit: tila.testi, tilastot, v, rooli, palkinnot });
     const pv = tilastot.map((r) => r.paivitetty).filter(Boolean).sort().at(-1);
     piirraCv($("#cv"), {
       nimi: [p.etunimi || "", p.sukunimi || ""], malli, logo, syntymavuosi: p.syntymavuosi, kuva: v.osiot.kuva ? omaKuva || profiilikuva : null,

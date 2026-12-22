@@ -38,3 +38,12 @@ test("PDF: xref osoittaa objekteihin", async () => {
   const x = +b.match(/startxref\n(\d+)/)[1]; assert.equal(b.slice(x, x + 4), "xref");
   [...b.matchAll(/(\d{10}) 00000 n/g)].forEach((m, i) => assert.ok(b.slice(+m[1]).startsWith(`${i + 1} 0 obj`)));
 });
+
+test("saavutukset: mitalit lajeittain, Itä–Länsi ja muut", async () => {
+  const { saavutukset } = await import("../js/cvydin.js");
+  const s = saavutukset([[2026, "Poikien Superpesis", "SM-hopeamitali", "", "KPL"], [2025, "Nuorisoleiri: C-pojat, kilpasarja", "Suomen mestaruus", "", "KPL Yellow"], [2024, "C-pojat, kilpasarja", "Suomen mestaruus", "", "KPL Black"], [2025, "Miesten Talvisuper", "SM-pronssimitali (talvikausi)", "", "KPL"], [2024, "C-pojat, kilpasarja", "C-poikien Itä-Länsi-ottelu", "", "Itä"], [2023, "Poikien Superpesis", "Vuoden poikalukkari", "", "KPL"]]);
+  assert.deepEqual(s.mitalit.map((m) => [m.nimi, m.kohteet.map((k) => `${k.sarja} ${k.kausi}`)]), [["SM-kulta", ["Nuorisoleiri, C-pojat 2025", "C-pojat 2024"]], ["SM-hopea", ["Poikien Superpesis 2026"]], ["SM-pronssi", ["Miesten Talvisuper 2025"]]]);
+  assert.deepEqual(s.itaLansi, [{ kausi: 2024, nimi: "C-pojat" }]);
+  assert.equal(s.muut[0].nimi, "Vuoden poikalukkari");
+  assert.equal(saavutukset([]), null);
+});

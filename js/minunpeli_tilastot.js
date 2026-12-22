@@ -20,7 +20,7 @@ let tilastot = null; // ref_id -> [{kausi, vaihe, joukkue, nimi, data}]
 async function haeTilastot() {
   if (tilastot) return;
   tilastot = new Map();
-  const { data } = await sb.from("tilastot").select("ref_id,nimi,joukkue,kausi,vaihe,data").eq("tyyppi", "pelaaja");
+  const { data } = await sb.from("tilastot").select("ref_id,nimi,joukkue,kausi,vaihe,data").eq("tyyppi", "pelaaja").neq("vaihe", "palkinnot");   // palkinnot (kausi 0) vain CV:hen
   (data || []).forEach((r) => (tilastot.get(r.ref_id) || tilastot.set(r.ref_id, []).get(r.ref_id)).push(r));
 }
 

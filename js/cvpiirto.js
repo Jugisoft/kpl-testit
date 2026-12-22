@@ -52,12 +52,37 @@ export function piirraCv(canvas, { nimi, tiedot, yhteys, kuva, logo, malli, pvm,
     y += 18; viiva(L, R, y, "#DDD6CA", 0.3); y += 8.5;
   } else y += 4;
 
+  // Saavutukset (22.12.2026): SM-mitalit, Itä–Länsi ja muut palkinnot pesistulokset.fi:stä
+  if (malli.saavutukset) {
+    const { mitalit, itaLansi, muut } = malli.saavutukset;
+    const VARI = { kulta: ["#E8B923", "#9A7300"], hopea: ["#C9CED6", "#6E7480"], pronssi: ["#C98B52", "#7A4C22"] };
+    const ika = (k) => (syntymavuosi ? ` (${k - syntymavuosi} v)` : "");
+    otsikko("Saavutukset", "pesistulokset.fi", L, y); y += 4.5;
+    const rivit = [];
+    for (const m of mitalit) rivit.push({ m, teksti: m.kohteet.map((k) => `${k.sarja} ${k.kausi}${ika(k.kausi)}`).join(" · ") });
+    if (itaLansi.length) rivit.push({ nimi: "Itä–Länsi", teksti: itaLansi.map((k) => `${k.nimi} ${k.kausi}`).join(" · ") });
+    if (muut.length) rivit.push({ nimi: "Palkinnot", teksti: muut.map((k) => `${k.nimi} ${k.kausi}`).join(" · ") });
+    for (const r of rivit.slice(0, 5)) {
+      const ty = y + 4.6;
+      if (r.m) {
+        const [v1, v2] = VARI[r.m.laji];
+        c.beginPath(); c.arc((L + 2.6) * S, (y + 3.1) * S, 2.6 * S, 0, 7); c.fillStyle = v1; c.fill(); c.lineWidth = 0.35 * S; c.strokeStyle = v2; c.stroke();
+        t(String(r.m.kohteet.length), L + 2.6, y + 4.3, "700 BC", 8.6, M, "center");
+        t(r.m.nimi, L + 7, ty, "700 BC", 11.5);
+      } else t(r.nimi, L + 7, ty, "700 BC", 11.5);
+      const tx = L + 29, max = R - tx, fs = mahtuu(r.teksti, "400 PO", 8.2, max);
+      t(fs >= 6.8 ? r.teksti : rivita(r.teksti, "400 PO", 7.4, max - 4)[0].replace(/ ·$/, "") + " …", tx, ty, "400 PO", fs >= 6.8 ? fs : 7.4, M);
+      y += 5.9;
+    }
+    y += 5;
+  }
+
   // Korkeudet: pelitaulukon rivit joustavat, jotta kaikki mahtuu yhdelle sivulle
-  const ikaRivi = 7.2, pelirivit = malli.kaudet.reduce((a, k) => a + k.rivit.length, 0);
+  const tiivis = !!malli.saavutukset, ikaRivi = tiivis ? 6 : 7.2, pelirivit = malli.kaudet.reduce((a, k) => a + k.rivit.length, 0);
   const kaavioR = Math.ceil(malli.kehitys.length / 3);
   if (malli.kehitys.length) {
     otsikko("Kehitys", malli.iat[0]?.ika != null ? "paras tulos kussakin iässä" : "vuoden paras tulos", L, y); y += 3;
-    const w = (V - 10) / 3, h = 34;
+    const w = (V - 10) / 3, h = tiivis ? 26 : 34;
     malli.kehitys.forEach((s, i) => kaavio(s, L + (i % 3) * (w + 5), y + Math.floor(i / 3) * (h + 4), w, h));
     y += kaavioR * (h + 4) + 5.5;
   }
@@ -67,7 +92,7 @@ export function piirraCv(canvas, { nimi, tiedot, yhteys, kuva, logo, malli, pvm,
     const ys = s.inv ? `${s.yksikko} · ylös = nopeampi` : s.yksikko;
     if (nw + lev(ys, "400 PO", 8) < w - 9) t(ys, kx + w - 3.6, ky + 5.2, "400 PO", 8, H2, "right");
     const a = s.pisteet.map((q) => q.arvo), lo = Math.min(...a), hi = Math.max(...a), vali = hi - lo || 1, n = malli.iat.length;
-    const X = (i) => kx + 5.5 + (n > 1 ? (i * (w - 11)) / (n - 1) : (w - 11) / 2), Y = (v) => ky + 13 + (s.inv ? v - lo : hi - v) / vali * (h - 22);
+    const X = (i) => kx + 5.5 + (n > 1 ? (i * (w - 11)) / (n - 1) : (w - 11) / 2), Y = (v) => ky + 12 + (s.inv ? v - lo : hi - v) / vali * (h - 20);
     const P = s.pisteet.map((q) => [X(q.i) * S, Y(q.arvo) * S]), pohja = (ky + h - 6) * S;
     c.beginPath(); P.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.lineTo(P.at(-1)[0], pohja); c.lineTo(P[0][0], pohja); c.closePath(); c.fillStyle = "rgba(245,168,0,.14)"; c.fill();
     c.beginPath(); P.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.strokeStyle = K; c.lineWidth = 0.6 * S; c.lineJoin = "round"; c.stroke();
@@ -94,12 +119,12 @@ export function piirraCv(canvas, { nimi, tiedot, yhteys, kuva, logo, malli, pvm,
     malli.iat.forEach((r) => {
       malli.sarakkeet.forEach((s, i) => { if (r.solut[s.t]?.ennatys) laatikko(alku + i * sw, y, sw, ikaRivi, "#FDEEC8"); });
       viiva(L, loppu, y);
-      const w = t(r.ika != null ? `${r.ika} v` : String(r.vuosi), L + 1, y + 5, "700 BC", 12);
-      if (r.ika != null) t(String(r.vuosi), L + 2.8 + w, y + 5, "400 PO", 7.4, H2);
-      malli.sarakkeet.forEach((s, i) => { const o = r.solut[s.t]; t(o ? luku(o.arvo, s.des) : "–", alku + (i + 1) * sw - 1.6, y + 5, o?.ennatys ? "700 BC" : "500 BC", 12, o ? M : "#B5ADA0", "right"); });
+      const w = t(r.ika != null ? `${r.ika} v` : String(r.vuosi), L + 1, y + ikaRivi * 0.7, "700 BC", 12);
+      if (r.ika != null) t(String(r.vuosi), L + 2.8 + w, y + ikaRivi * 0.7, "400 PO", 7.4, H2);
+      malli.sarakkeet.forEach((s, i) => { const o = r.solut[s.t]; t(o ? luku(o.arvo, s.des) : "–", alku + (i + 1) * sw - 1.6, y + ikaRivi * 0.7, o?.ennatys ? "700 BC" : "500 BC", 12, o ? M : "#B5ADA0", "right"); });
       y += ikaRivi;
     });
-    y += 9;
+    y += tiivis ? 7.5 : 9;
   }
 
   const kaksi = pelirivit && malli.lyojana, pelitY = y;
@@ -124,7 +149,7 @@ export function piirraCv(canvas, { nimi, tiedot, yhteys, kuva, logo, malli, pvm,
   }
   if (malli.lyojana) {
     const { d, kausi, rooli } = malli.lyojana, lx = kaksi ? L + 120 : L, lr = kaksi ? R : L + 90;
-    let ly = pelitY; const rh = Math.min(12.2, (280.5 - pelitY - 38) / 4);
+    let ly = pelitY; const rh = Math.max(7.6, Math.min(12.2, (280.5 - pelitY - 38) / 4));
     otsikko(`Lyöjänä ${kausi}`, "", lx, ly); t("Onnistumisprosentti tilanteittain", lx, ly + 4.6, "400 PO", 8.4, H2); ly += 7.4;
     [["0-tilanne", "kentälle pääsy"], ["1-tilanne", "purku ykköseltä"], ["2-tilanne", "purku kakkoselta"], ["3-tilanne", "kotiutus"]].forEach(([a, b], i) => {
       const n = d[`KLY${i}`], o = d[`KL${i}`], pc = n ? (100 * o) / n : null;

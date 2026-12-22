@@ -34,10 +34,11 @@ export function peliKaudet(tilastot, { kausia = 3, maxRivit = 4 } = {}) {
  * @param p { syntymavuosi }, rivit = pelaajan testiParhaat, testit = tila.testi, tilastot = [{ kausi, data }]
  * @param v { testit: [koodi], osiot: { kehitys, testit, pelit, lyojana } }, rooli = (d) => { nimi, syy, tyhja }
  */
-export function kokoaCv({ p, rivit, testit, tilastot, v, rooli }) {
+export function kokoaCv({ p, rivit, testit, tilastot, v, rooli, palkinnot = [] }) {
   const { sarakkeet, vuodet } = vuositaulukko(rivit.filter((x) => v.testit.includes(x.testi)), testit, p.syntymavuosi,
     rivit.length ? (() => { const y = rivit.filter((x) => v.testit.includes(x.testi)).map((x) => +x.pvm.slice(0, 4)); return y.length ? [Math.min(...y), Math.max(...y)] : null; })() : null);
-  const iat = vuodet.slice(-MAX_IAT);
+  const sv = v.osiot.saavutukset === false ? null : saavutukset(palkinnot);
+  const iat = vuodet.slice(sv ? -(MAX_IAT - 1) : -MAX_IAT);   // saavutusten kanssa 5 ikää, jotta sivu mahtuu
   const sar = sarakkeet.filter((t) => iat.some((r) => r.solut[t])).map((t) => {
     const arvot = vuodet.map((r) => r.solut[t]?.arvo).filter((x) => x != null), T = testit[t];
     return { t, nimi: testinNimi(T), yksikko: T.yksikko, inv: !!T.pienempi_parempi, des: arvot.every(Number.isInteger) ? 0 : T.desimaalit ?? 2,
@@ -46,7 +47,7 @@ export function kokoaCv({ p, rivit, testit, tilastot, v, rooli }) {
   const jarj = (a) => { const i = OLETUS.indexOf(a.t); return i < 0 ? 99 : i; };
   const tarkeat = [...sar].sort((a, b) => jarj(a) - jarj(b));
 
-  const kaudet = v.osiot.pelit ? peliKaudet(tilastot) : [];
+  const kaudet = v.osiot.pelit ? peliKaudet(tilastot, sv ? { kausia: 3, maxRivit: 3 } : {}) : [];
   const virall = tilastot.map((r) => ({ kausi: r.kausi, ss: (r.data?.sarjat || []).filter((s) => s.O > 0 && !harraste(s) && !talvi(s)) })).filter((r) => r.ss.length);
   let lyojana = null;
   if (v.osiot.lyojana) {
@@ -65,8 +66,19 @@ export function kokoaCv({ p, rivit, testit, tilastot, v, rooli }) {
   }
   const pelaako = kaudet.length || lyojana;
   return {
-    nostot,
+    nostot, saavutukset: sv,
     kehitys: v.osiot.kehitys ? tarkeat.filter((s) => s.pisteet.length >= 2).slice(0, pelaako ? 3 : 6) : [],
     iat, sarakkeet: v.osiot.testit ? sar : [], kaudet, lyojana,
   };
+}
+
+// Saavutukset (22.12.2026, Jugi): pesistulokset.fi:n Palkinnot-välilehti → SM-mitalit, Itä–Länsi-valinnat ja muut palkinnot.
+// rivit: [[kausi, sarja, palkinto, lisätieto, joukkue], ...]
+const MITALIT = [["kulta", "SM-kulta", /^Suomen mestaruus/], ["hopea", "SM-hopea", /^SM-hopea/], ["pronssi", "SM-pronssi", /^SM-pronssi/]];
+const lyhytSarja = (s) => s.replace(/^Aluesarjat \d{4}: /, "").replace(/^Nuorisoleiri: /, "Nuorisoleiri, ").replace(/, kilpasarja$/, "").replace(/^./, (c) => c.toUpperCase());
+export function saavutukset(rivit = []) {
+  const mitalit = MITALIT.map(([laji, nimi, re]) => ({ laji, nimi, kohteet: rivit.filter((r) => re.test(r[2])).map((r) => ({ kausi: r[0], sarja: lyhytSarja(r[1] || "") + (/talvikausi/.test(r[2]) && !/talvi/i.test(r[1] || "") ? " (talvi)" : "") })).sort((a, b) => b.kausi - a.kausi) })).filter((m) => m.kohteet.length);
+  const il = rivit.filter((r) => /Itä-Länsi-ottelu$/.test(r[2])).map((r) => ({ kausi: r[0], nimi: r[2].replace(/ Itä-Länsi-ottelu$/, "").replace(/^Miesten Ykköspesiksen$/, "Ykköspesis").replace(/^Miesten$/, "Miehet").replace(/^Poikien$/, "Pojat").replace(/^C-poikien$/, "C-pojat") })).sort((a, b) => b.kausi - a.kausi);
+  const muut = rivit.filter((r) => !MITALIT.some(([, , re]) => re.test(r[2])) && !/Itä-Länsi-ottelu$/.test(r[2])).map((r) => ({ kausi: r[0], nimi: r[2] + (r[3] ? ` (${r[3]})` : "") })).sort((a, b) => b.kausi - a.kausi);
+  return mitalit.length || il.length || muut.length ? { mitalit, itaLansi: il, muut } : null;
 }

@@ -3528,3 +3528,8 @@ button.linkki:hover { color: var(--red); }
 #nav a.nav-linkki:has(> .nav-merkki) { gap: 9px; }
 .sivupalkki .kayttaja { flex-wrap: wrap; justify-content: flex-start; }
 .sivupalkki .k-nimi { flex: 1 0 100%; order: -1; white-space: nowrap; }
+
+/* Lyöntiseuranta: kovat / pienet -jakopalkki pelaajariville (22.12.2026) */
+.ly-jako { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); margin-top: 6px; max-width: 220px; }
+.ly-jako > span { display: block; height: 100%; }
+.ly-seuranta.ly-pelaajat td { vertical-align: middle; }
